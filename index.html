@@ -3287,5 +3287,51 @@ ${R}
 </script>
   <script data-metaai-external-links="1">(function(){function m(a){var h=a.getAttribute("href");if(!h)return;try{var u=new URL(h,document.baseURI);if(((u.protocol==="http:"||u.protocol==="https:")&&u.host!==location.host)||u.protocol==="mailto:"||u.protocol==="tel:"||u.protocol==="sms:"){a.target="_blank";a.rel="noopener noreferrer";}}catch(e){}}function s(){document.querySelectorAll("a[href]").forEach(m);}if(document.readyState!=="loading"){s();}else{document.addEventListener("DOMContentLoaded",s);}document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a){m(a);}},true);})();</script>
   <script type="application/json" data-clippy-inline-media-manifest="1">{"version":1,"slots":[]}</script>
-<script>(function(){var u="https://www.facebook.com/share/19DLVVNZwt/?mibextid=wwXIfr";function fix(){document.querySelectorAll("span,div,a").forEach(function(e){var t=(e.textContent||"").trim();if((t==="صفحة ترتيبك على فيسبوك"||t==="Tarteebk Facebook page")&&!e.dataset.fbDone){var p=e.closest("span");if(p){p.dataset.fbDone="1";p.style.cursor="pointer";p.title="فيسبوك ترتيبك";p.addEventListener("click",function(){window.open(u,"_blank")});}}});}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();})();</script></body>
+<script>(function(){var u="https://www.facebook.com/share/19DLVVNZwt/?mibextid=wwXIfr";function fix(){document.querySelectorAll("span,div,a").forEach(function(e){var t=(e.textContent||"").trim();if((t==="صفحة ترتيبك على فيسبوك"||t==="Tarteebk Facebook page")&&!e.dataset.fbDone){var p=e.closest("span");if(p){p.dataset.fbDone="1";p.style.cursor="pointer";p.title="فيسبوك ترتيبك";p.addEventListener("click",function(){window.open(u,"_blank")});}}});}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();})();</script>
+<style>#tkGate{position:fixed;inset:0;z-index:999999;background:linear-gradient(135deg,#071a33,#0b2a52 55%,#0e7490);display:flex;align-items:center;justify-content:center;font-family:Tahoma,Arial;direction:rtl;color:#fff}
+#tkGate .card{background:#fff;color:#0b2a52;width:min(430px,92vw);border-radius:22px;padding:28px;box-shadow:0 25px 70px rgba(0,0,0,.45);text-align:center}
+#tkGate h1{margin:4px 0;color:#0b2a52}#tkGate p{color:#475569}
+#tkGate input,#tkGate select{width:100%;box-sizing:border-box;padding:13px;margin:7px 0;border:2px solid #cbd5e1;border-radius:12px;font-size:16px}
+#tkGate button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;background:#0e7490;color:#fff}
+#tkGate button.gold{background:#c9a227}#tkGate button.ghost{background:#e2e8f0;color:#0b2a52}
+#tkGate .pw{position:relative}#tkGate .eye{position:absolute;left:8px;top:12px;width:auto;padding:4px 8px;background:none;font-size:20px}
+#tkGate a{color:#0e7490;cursor:pointer;font-weight:bold}#tkMsg{color:#dc2626;font-weight:bold;min-height:22px}
+#tkLogout{position:fixed;bottom:18px;left:18px;z-index:999998;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer;display:none}
+#tkWelcome{position:fixed;top:18px;right:18px;z-index:999998;background:#0b2a52;color:#fff;border:2px solid #c9a227;border-radius:14px;padding:14px 18px;display:none;font-family:Tahoma}</style>
+<div id="tkGate"><div class="card" id="tkCard"></div></div>
+<button id="tkLogout">تسجيل خروج</button><div id="tkWelcome"></div>
+<script>
+(function(){
+var ADMIN='accordixsupport@gmail.com',APW='MiralMarian@@@*/156';
+var card=document.getElementById('tkCard'),gate=document.getElementById('tkGate');
+function users(){try{return JSON.parse(localStorage.getItem('tkUsers')||'[]')}catch(e){return[]}}
+function save(u){localStorage.setItem('tkUsers',JSON.stringify(u))}
+function eye(id){var i=document.getElementById(id);i.type=i.type=='password'?'text':'password'}
+window.tkEye=eye;
+function ask(){card.innerHTML='<h1>ترتيبك TARTEEBK</h1><p>هل أنت مشترك؟</p><button onclick="tkLogin()">نعم، أنا مشترك</button><button class="gold" onclick="tkReg()">لا، لست مشتركاً</button><p id="tkMsg"></p>'}
+window.tkAsk=ask;
+window.tkLogin=function(){card.innerHTML='<h1>تسجيل الدخول</h1><input id="tkU" placeholder="اليوزر نيم أو الإيميل"><div class="pw"><input id="tkP" type="password" placeholder="كلمة السر"><button class="eye" onclick="tkEye(\'tkP\')">👁️</button></div><p id="tkMsg"></p><button onclick="tkDoLogin()">سجل الدخول</button><p><a onclick="tkForgot()">نسيت كلمة السر؟</a></p><p>لست مشتركاً؟ <a onclick="tkReg()">سجل جديد</a></p><button class="ghost" onclick="tkAsk()">رجوع</button>'};
+window.tkReg=function(){card.innerHTML='<h1>تسجيل حساب جديد</h1><input id="tkName" placeholder="الاسم بالكامل"><input id="tkU" placeholder="اليوزر نيم أو الإيميل"><input id="tkM" placeholder="رقم الموبايل"><div class="pw"><input id="tkP" type="password" placeholder="الباسورد"><button class="eye" onclick="tkEye(\'tkP\')">👁️</button></div><div class="pw"><input id="tkP2" type="password" placeholder="تأكيد الباسورد"><button class="eye" onclick="tkEye(\'tkP2\')">👁️</button></div><select id="tkPlan"><option>50 جنيه شهرياً</option><option>300 جنيه سنوياً</option></select><p id="tkMsg"></p><button class="gold" onclick="tkDoReg()">تسجيل جديد</button><p>عندك حساب؟ <a onclick="tkLogin()">سجل الدخول</a></p><button class="ghost" onclick="tkAsk()">رجوع</button>'};
+window.tkForgot=function(){card.innerHTML='<h1>نسيت كلمة السر</h1><input id="tkU" placeholder="اليوزر نيم أو الإيميل"><input id="tkM" placeholder="رقم الموبايل"><p id="tkMsg"></p><button onclick="document.getElementById(\'tkMsg\').textContent=\'تم إرسال طلبك، سيتم الرد خلال 24 ساعة\'">إرسال الطلب</button><button class="ghost" onclick="tkLogin()">رجوع لتسجيل الدخول</button>'};
+window.tkDoReg=function(){var n=tkName.value.trim(),u=tkU.value.trim(),p=tkP.value,p2=tkP2.value,m=document.getElementById('tkMsg');
+if(!n||!u||!p){m.textContent='املأ كل الخانات';return} if(p!==p2){m.textContent='الباسورد وتأكيد الباسورد غير متطابقين';return}
+var us=users(); if(us.some(x=>x.u==u)||u==ADMIN){m.textContent='اليوزر نيم مستخدم قبل كده';return}
+us.push({name:n,u:u,p:p,mobile:tkM.value,plan:tkPlan.value,status:'تحت التسوية',date:new Date().toLocaleString('ar-EG')});save(us);
+card.innerHTML='<h1>تم التسجيل يا '+n+'</h1><p>حسابك تحت التسوية. حوّل الاشتراك إنستاباي على 01203488137 ثم تواصل معنا بمرجع التحويل لتفعيل حسابك.</p><button onclick="tkLogin()">تسجيل الدخول</button>'};
+window.tkDoLogin=function(){var u=tkU.value.trim(),p=tkP.value,m=document.getElementById('tkMsg');
+if(u==ADMIN&&p==APW){enter('صاحب المشروع',true);return}
+var x=users().find(x=>x.u==u&&x.p==p); if(!x){m.textContent='اليوزر نيم أو الباسورد غلط';return}
+if(x.status!=='نشط'){m.textContent='حسابك '+x.status+'، انتظر قبول الأدمن بعد تأكيد التحويل';return}
+enter(x.name,false)};
+function hideByText(words){document.querySelectorAll('button,a,li,div').forEach(function(e){if(e.children.length<4&&words.some(w=>e.textContent.trim()==w)){e.style.display='none'}})}
+function enter(name,isAdmin){gate.style.display='none';var w=document.getElementById('tkWelcome');w.style.display='block';
+w.textContent='أهلاً بيك في ترتيبك يا '+name+(isAdmin?'، صاحب المشروع':'');setTimeout(()=>w.style.display='none',5000);
+document.getElementById('tkLogout').style.display='block';
+setTimeout(function(){ if(isAdmin){hideByText(['إدخال بيانات','قوالب جاهزة','مشاريعي'])}
+else{hideByText(['الأسعار والاشتراكات','حسابي والاشتراك','إدارة النظام والمشتركين'])} },600)}
+document.getElementById('tkLogout').onclick=function(){if(confirm('هل أنت متأكد من تسجيل الخروج؟')){location.reload()}};
+ask();
+})();
+</script>
+</body>
 </html>
