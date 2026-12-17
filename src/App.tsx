@@ -12,13 +12,30 @@ import {
   Globe, Facebook, MessageCircle, BadgeCheck, Clock, CreditCard, Phone,
   Languages, UserCheck, UserX, Pause, Play, CalendarPlus, LogIn, LogOut, KeyRound, Settings, AtSign,
   Archive, History, RefreshCw, Ban, ClipboardList, Banknote, CalendarClock, Bell,
-  Upload, FileUp, FileCheck2, FileWarning,
+  Upload, FileUp, FileCheck2, FileWarning, Lock, LockOpen,
 } from 'lucide-react';
+
+/* أدوات النظام المرتبطة بباقة الاشتراك — تُعرّف هنا لأن مكوّنات التصدير قبل قسم الاشتراكات */
+type FeatureId = 'upload' | 'dashboard' | 'dataTable' | 'excelExport' | 'personFile' | 'pivot' | 'pdfExport' | 'managerReport' | 'emailExport' | 'prioritySupport';
+type GateFn = (f: FeatureId) => boolean;
+/* أنواع التقارير الأربعة اللي بيختار منها مشترك باقة «نوعين تقارير» نوعين فقط */
+type ReportId = 'dashboard' | 'personFile' | 'pivot' | 'managerReport';
+const REPORT_IDS: ReportId[] = ['dashboard', 'personFile', 'pivot', 'managerReport'];
+const REPORT_LABEL_AR: Record<ReportId, string> = {
+  dashboard: 'داشبورد', personFile: 'ملف الشخص', pivot: 'Pivot Table', managerReport: 'تقرير المدير والمناديب',
+};
+const REPORT_LABEL_EN: Record<ReportId, string> = {
+  dashboard: 'Dashboard', personFile: 'Person file', pivot: 'Pivot Table', managerReport: 'Manager & reps report',
+};
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, PieChart, Pie, Cell as RCell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts';
 import logoUrl from './assets/tarteebk-logo.png';
+import ManagementSystem from './Management';
+/* السوبر أدمن — كل حاجة مفتوحة دائما */
+const SUPER_ADMIN_EMAIL = 'accordixsupport@gmail.com';
+const isSuperAdmin = (u?: string | null) => !!u && u.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
 
 /* الشعار الرسمي لترتيبك — شفاف، يُعرض كما هو بدون أي خلفية أو غطاء */
 function BrandLogo({ className = 'w-36' }: { className?: string }) {
@@ -2939,7 +2956,10 @@ function SaveProjectBox({ name, onName, projectId, saving, sizeKb, onSave }: {
 }
 
 /* ================= report ================= */
-function ReportView({ data, sheet, onBack }: { data: ReportData; sheet: SheetData; onBack: () => void }) {
+function ReportView({ data, sheet, onBack, canUse, onLocked }: {
+  data: ReportData; sheet: SheetData; onBack: () => void;
+  canUse: GateFn; onLocked: (f: FeatureId) => void;
+}) {
   const [to, setTo] = useState('');
   const [cc, setCc] = useState('');
   const [subject, setSubject] = useState(data.title);
@@ -3027,17 +3047,17 @@ function ReportView({ data, sheet, onBack }: { data: ReportData; sheet: SheetDat
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <button onClick={() => void downloadReportPDF(data)} className={btnPrimary}>
-          <FileText className="w-5 h-5" /> تصدير PDF
+        <button onClick={() => { if (!canUse('pdfExport')) { onLocked('pdfExport'); return; } void downloadReportPDF(data); }} className={btnPrimary}>
+          {canUse('pdfExport') ? <FileText className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير PDF
         </button>
-        <button onClick={() => downloadExcelFormatted(data.title, sheet, summaryLines)} className={btnOutline}>
-          <FileSpreadsheet className="w-5 h-5" /> تصدير Excel منسق
+        <button onClick={() => { if (!canUse('excelExport')) { onLocked('excelExport'); return; } downloadExcelFormatted(data.title, sheet, summaryLines); }} className={btnOutline}>
+          {canUse('excelExport') ? <FileSpreadsheet className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير Excel منسق
         </button>
-        <button onClick={() => downloadCSV(sheet)} className={btnGhost}>
+        <button onClick={() => { if (!canUse('excelExport')) { onLocked('excelExport'); return; } downloadCSV(sheet); }} className={btnGhost}>
           <Download className="w-5 h-5" /> البيانات CSV
         </button>
-        <button onClick={() => setShowEmail((v) => !v)} className={btnTeal}>
-          <Mail className="w-5 h-5" /> إرسال بالإيميل
+        <button onClick={() => (canUse('emailExport') ? setShowEmail((v) => !v) : onLocked('emailExport'))} className={btnTeal}>
+          {canUse('emailExport') ? <Mail className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} إرسال بالإيميل
         </button>
       </div>
 
@@ -3079,7 +3099,7 @@ function ReportView({ data, sheet, onBack }: { data: ReportData; sheet: SheetDat
             </div>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={mailto} target="_blank" rel="noopener" className={btnTeal}>
+            <a href={mailto} target="_blank" rel="noopener" onClick={() => onCharge('emailExport')} className={btnTeal}>
               <Send className="w-5 h-5" /> فتح برنامج البريد والإرسال
             </a>
             <button onClick={copyBody} className={btnGhost}>
@@ -3336,8 +3356,9 @@ async function downloadExecutivePDF(data: ReportData, meta: string[]) {
   downloadBlob(new Blob(parts as BlobPart[], { type: 'application/pdf' }), 'tarteebk-manager-report.pdf');
 }
 
-function ManagerReport({ sheet, cols, picks, kind, onBack }: {
+function ManagerReport({ sheet, cols, picks, kind, onBack, canUse, onLocked }: {
   sheet: SheetData; cols: ColInfo[]; picks: Picks; kind: SheetKind; onBack: () => void;
+  canUse: GateFn; onLocked: (f: FeatureId) => void;
 }) {
   const sc = useMemo(() => detectSalesCols(sheet), [sheet]);
   const salesMode = sc.rep >= 0 && sc.sales >= 0;
@@ -3837,14 +3858,14 @@ function ManagerReport({ sheet, cols, picks, kind, onBack }: {
         <h2 className="font-black text-lg flex items-center gap-2.5"><IconBadge icon={Send} tone="gold" size="sm" /> تصدير التقرير كاملا للإدارة</h2>
         <p className="mt-2 text-sm font-semibold text-[var(--muted)]">PDF متعدد الصفحات باللوجو وكل الجداول، أو إكسل منسق كل جدول في شيت لوحده، أو إيميل رسمي جاهز.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button onClick={() => void downloadExecutivePDF(reportData, meta)} className={btnPrimary}>
-            <FileText className="w-5 h-5" /> تصدير PDF كامل
+          <button onClick={() => { if (!canUse('pdfExport')) { onLocked('pdfExport'); return; } void downloadExecutivePDF(reportData, meta); }} className={btnPrimary}>
+            {canUse('pdfExport') ? <FileText className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير PDF كامل
           </button>
-          <button onClick={() => downloadTablesExcel(reportData.title, tables)} className={btnOutline}>
-            <FileSpreadsheet className="w-5 h-5" /> تصدير Excel — كل جدول في شيت
+          <button onClick={() => { if (!canUse('excelExport')) { onLocked('excelExport'); return; } downloadTablesExcel(reportData.title, tables); }} className={btnOutline}>
+            {canUse('excelExport') ? <FileSpreadsheet className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير Excel — كل جدول في شيت
           </button>
-          <button onClick={openEmail} className={btnTeal}>
-            <Mail className="w-5 h-5" /> إرسال بالإيميل
+          <button onClick={() => (canUse('emailExport') ? openEmail() : onLocked('emailExport'))} className={btnTeal}>
+            {canUse('emailExport') ? <Mail className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} إرسال بالإيميل
           </button>
         </div>
       </section>
@@ -3875,7 +3896,7 @@ function ManagerReport({ sheet, cols, picks, kind, onBack }: {
             </label>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={mailto} target="_blank" rel="noopener" className={btnTeal}>
+            <a href={mailto} target="_blank" rel="noopener" onClick={() => onCharge('emailExport')} className={btnTeal}>
               <Send className="w-5 h-5" /> فتح برنامج البريد والإرسال
             </a>
             <button onClick={copyBody} className={btnGhost}>
@@ -4568,13 +4589,14 @@ function buildPivot(sheet: SheetData, cfg: PivotConfig): PivotBuilt {
   };
 }
 
-function PivotStudio({ sheet, cols, config, onConfig, pivots, projectId, onSavePivot, onLoadPivot, onDeletePivot, onDuplicatePivot, onOpenPerson, onEmail }: {
+function PivotStudio({ sheet, cols, config, onConfig, pivots, projectId, onSavePivot, onLoadPivot, onDeletePivot, onDuplicatePivot, onOpenPerson, onEmail, canUse, onLocked, onCharge }: {
   sheet: SheetData; cols: ColInfo[]; config: PivotConfig;
   onConfig: (c: PivotConfig) => void; pivots: PivotConfig[]; projectId: string | null;
   onSavePivot: (c: PivotConfig) => void; onLoadPivot: (c: PivotConfig) => void;
   onDeletePivot: (id: string) => void; onDuplicatePivot: (c: PivotConfig) => void;
   onOpenPerson: (name: string, col: number) => void;
   onEmail: (data: ReportData, pivotSheet: SheetData) => void;
+  canUse: GateFn; onLocked: (f: FeatureId) => void; onCharge: (f: UsageFeatureId) => void;
 }) {
   const cfg = config;
   const [search, setSearch] = useState('');
@@ -5269,14 +5291,14 @@ function PivotStudio({ sheet, cols, config, onConfig, pivots, projectId, onSaveP
       )}
 
       <div className="flex flex-wrap gap-3">
-        <button disabled={empty} onClick={() => void downloadReportPDF(pivotReport())} className={btnPrimary}>
-          <FileText className="w-5 h-5" /> تصدير PDF
+        <button disabled={empty} onClick={() => { if (!canUse('pdfExport')) { onLocked('pdfExport'); return; } onCharge('pdfExport'); void downloadReportPDF(pivotReport()); }} className={btnPrimary}>
+          {canUse('pdfExport') ? <FileText className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير PDF
         </button>
-        <button disabled={empty} onClick={() => { const r = pivotReport(); downloadExcelFormatted(r.title, pivotSheet(), [r.title, ...r.summary, ...r.kpis.map((k) => `${k.label}: ${k.value}`)]); }} className={btnOutline}>
-          <FileSpreadsheet className="w-5 h-5" /> تصدير Excel منسق
+        <button disabled={empty} onClick={() => { if (!canUse('excelExport')) { onLocked('excelExport'); return; } onCharge('excelExport'); const r = pivotReport(); downloadExcelFormatted(r.title, pivotSheet(), [r.title, ...r.summary, ...r.kpis.map((k) => `${k.label}: ${k.value}`)]); }} className={btnOutline}>
+          {canUse('excelExport') ? <FileSpreadsheet className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تصدير Excel منسق
         </button>
-        <button disabled={empty} onClick={() => onEmail(pivotReport(), pivotSheet())} className={btnTeal}>
-          <Mail className="w-5 h-5" /> إرسال بالإيميل
+        <button disabled={empty} onClick={() => (canUse('emailExport') ? onEmail(pivotReport(), pivotSheet()) : onLocked('emailExport'))} className={btnTeal}>
+          {canUse('emailExport') ? <Mail className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} إرسال بالإيميل
         </button>
       </div>
     </div>
@@ -5287,7 +5309,7 @@ function PivotStudio({ sheet, cols, config, onConfig, pivots, projectId, onSaveP
    ملحوظة: بيئة النشر مشتركة وبدون حسابات خاصة أو كلمات سر محمية،
    فالدخول مفتوح وإدارة الاشتراكات ظاهرة لكل من لديه رابط التطبيق. */
 type Lang = 'ar' | 'en';
-type PlanId = 'monthly' | 'yearly';
+type PlanId = 'monthly' | 'quarterly' | 'semiannual' | 'yearly';
 type SubStatus = 'pending' | 'active' | 'suspended' | 'disabled' | 'rejected';
 type EffStatus = SubStatus | 'expired';
 interface SubValue {
@@ -5298,8 +5320,64 @@ interface SubValue {
   lastRequestAt?: string; decidedAt?: string; rejectReason?: string; passwordResetAt?: string;
 }
 interface SubRecord { id: string; value: SubValue; created_at: string; updated_at: string }
-const PLAN_AMOUNT: Record<PlanId, number> = { monthly: 50, yearly: 300 };
-const PLAN_DAYS: Record<PlanId, number> = { monthly: 30, yearly: 365 };
+const PLAN_AMOUNT: Record<PlanId, number> = { monthly: 50, quarterly: 135, semiannual: 240, yearly: 300 };
+const PLAN_DAYS: Record<PlanId, number> = { monthly: 30, quarterly: 90, semiannual: 180, yearly: 365 };
+const PLAN_ORDER: PlanId[] = ['monthly', 'quarterly', 'semiannual', 'yearly'];
+const PLAN_RANK: Record<PlanId, number> = { monthly: 1, quarterly: 2, semiannual: 3, yearly: 4 };
+const PLAN_META: Record<PlanId, { ar: string; en: string; perAr: string; perEn: string; months: number }> = {
+  monthly: { ar: 'الباقة الشهرية', en: 'Monthly plan', perAr: '/ شهر', perEn: '/ month', months: 1 },
+  quarterly: { ar: 'باقة 3 أشهر', en: '3-month plan', perAr: '/ 3 أشهر', perEn: '/ 3 months', months: 3 },
+  semiannual: { ar: 'باقة 6 أشهر', en: '6-month plan', perAr: '/ 6 أشهر', perEn: '/ 6 months', months: 6 },
+  yearly: { ar: 'الباقة السنوية', en: 'Yearly plan', perAr: '/ سنة', perEn: '/ year', months: 12 },
+};
+/* مصفوفة فتح الأدوات بالباقة: minRank = أقل باقة تفتح الأداة (1 شهري، 2 ثلاث أشهر، 3 ست أشهر، 4 سنوي) */
+const FEATURES: { id: FeatureId; ar: string; en: string; minRank: number }[] = [
+  { id: 'upload', ar: 'رفع ملف إكسل وتحليله', en: 'Excel upload & analysis', minRank: 1 },
+  { id: 'dashboard', ar: 'داشبورد تحليل أساسية', en: 'Basic analysis dashboard', minRank: 1 },
+  { id: 'dataTable', ar: 'جدول البيانات التفصيلي', en: 'Detailed data table', minRank: 1 },
+  { id: 'excelExport', ar: 'تصدير Excel', en: 'Excel export', minRank: 1 },
+  { id: 'personFile', ar: 'ملف الشخص (عميل / مندوب / مورد)', en: 'Person file (client / rep / supplier)', minRank: 2 },
+  { id: 'pivot', ar: 'Pivot Table — الجدول التلخيصي', en: 'Pivot Table', minRank: 2 },
+  { id: 'pdfExport', ar: 'تصدير PDF', en: 'PDF export', minRank: 2 },
+  { id: 'managerReport', ar: 'تقرير المدير والمناديب', en: 'Manager & reps report', minRank: 3 },
+  { id: 'emailExport', ar: 'إرسال التقارير بالإيميل', en: 'Send reports by email', minRank: 4 },
+  { id: 'prioritySupport', ar: 'أولوية الدعم', en: 'Priority support', minRank: 4 },
+];
+const featureLabel = (lang: Lang, id: FeatureId) => FEATURES.find((f) => f.id === id)?.[lang] || id;
+const planForRank = (rank: number): PlanId => PLAN_ORDER[Math.min(4, Math.max(1, rank)) - 1];
+const DEFAULT_PLAN_TERMS_AR = [
+  'الحساب شخصي لصاحبه فقط ولا يجوز مشاركته أو تسليم بيانات الدخول لغيره.',
+  'لا يُفعّل الاشتراك إلا بعد تأكيد الدفع ومرجع التحويل من إدارة النظام.',
+  'يبدأ الاشتراك من تاريخ التفعيل وينتهي تلقائيا بانتهاء مدته، والتجديد بدفع جديد.',
+  'لا يوجد استرداد لقيمة الاشتراك بعد التفعيل.',
+  'الترقية لباقة أعلى تكون بدفع فرق السعر، وتتفتح أدوات الباقة الأعلى فور تأكيد الدفع.',
+  'للإدارة إيقاف أو تعطيل الحساب عند إساءة الاستخدام أو مشاركة الحساب.',
+  'أي تعديل لاحق في الأسعار أو الشروط لا يسري على اشتراك قائم حتى انتهاء مدته.',
+].join('\n');
+const DEFAULT_PLAN_TERMS_EN = [
+  'The account is personal to its owner only and must not be shared.',
+  'The subscription is activated only after payment and the transfer reference are confirmed by the admin.',
+  'The subscription starts on activation and ends automatically at the end of its term; renewal needs a new payment.',
+  'No refund after activation.',
+  'Upgrading to a higher plan is by paying the price difference; higher-plan tools unlock once payment is confirmed.',
+  'The admin may suspend or disable the account for misuse or account sharing.',
+  'Later price or terms changes do not apply to a running subscription until it ends.',
+].join('\n');
+/* نصوص المميزات والشروط القابلة للتعديل من لوحة الإدارة — تُحمّل من سجل الإعدادات */
+let PLAN_FEATURES_OVERRIDE: Partial<Record<PlanId, string>> = {};
+let PLAN_TERMS_OVERRIDE: Partial<Record<PlanId, string>> = {};
+const planOpenFeatures = (p: PlanId, lang: Lang): string[] => {
+  const custom = (PLAN_FEATURES_OVERRIDE[p] || '').split('\n').map((s) => s.trim()).filter(Boolean);
+  if (custom.length && lang === 'ar') return custom;
+  return FEATURES.filter((f) => f.minRank <= PLAN_RANK[p]).map((f) => f[lang]);
+};
+const planLockedFeatures = (p: PlanId, lang: Lang): string[] =>
+  FEATURES.filter((f) => f.minRank > PLAN_RANK[p]).map((f) => f[lang]);
+const planTerms = (p: PlanId, lang: Lang): string[] => {
+  const custom = (PLAN_TERMS_OVERRIDE[p] || '').split('\n').map((s) => s.trim()).filter(Boolean);
+  if (custom.length && lang === 'ar') return custom;
+  return (lang === 'ar' ? DEFAULT_PLAN_TERMS_AR : DEFAULT_PLAN_TERMS_EN).split('\n');
+};
 const WHATSAPP_URL = 'https://whatsapp.com/channel/0029VbD6IaIBPzjSW4LDoZ3h';
 /* قابلة للتعديل من صفحة الأسعار والاشتراكات عند الأدمن — تُحمّل من سجل الإعدادات */
 let INSTAPAY_NUMBER = '01203488137';
@@ -5522,13 +5600,21 @@ async function logActivity(v: Omit<ActivityValue, 'at' | 'amount' | 'plan'> & { 
 }
 
 /* ===== إعدادات الأسعار وإنستاباي (يعدّلها الأدمن وتظهر للمستخدمين) ===== */
-interface PricingSettings { monthly: number; yearly: number; instapayNumber: string; instapayUrl: string; updatedAt: string }
+interface PricingSettings {
+  monthly: number; quarterly?: number; semiannual?: number; yearly: number;
+  instapayNumber: string; instapayUrl: string; updatedAt: string;
+  planFeatures?: Partial<Record<PlanId, string>>; planTerms?: Partial<Record<PlanId, string>>;
+}
 interface SettingsRecord { id: string; value: PricingSettings; created_at: string; updated_at: string }
 function applyPricing(s: Partial<PricingSettings>) {
   if (s.monthly && s.monthly > 0) PLAN_AMOUNT.monthly = s.monthly;
+  if (s.quarterly && s.quarterly > 0) PLAN_AMOUNT.quarterly = s.quarterly;
+  if (s.semiannual && s.semiannual > 0) PLAN_AMOUNT.semiannual = s.semiannual;
   if (s.yearly && s.yearly > 0) PLAN_AMOUNT.yearly = s.yearly;
   if (s.instapayNumber) INSTAPAY_NUMBER = s.instapayNumber;
   if (s.instapayUrl) INSTAPAY_URL = s.instapayUrl;
+  if (s.planFeatures) PLAN_FEATURES_OVERRIDE = s.planFeatures;
+  if (s.planTerms) PLAN_TERMS_OVERRIDE = s.planTerms;
 }
 async function loadPricingSettings(): Promise<SettingsRecord | null> {
   const res = await fetch("actions", {
@@ -5606,7 +5692,7 @@ function effStatus(v: SubValue): EffStatus {
   if (v.status === 'active') { const d = daysLeft(v.endDate); if (d !== null && d < 0) return 'expired'; }
   return v.status;
 }
-const planLabel = (lang: Lang, p: PlanId) => (p === 'monthly' ? T[lang].monthly : T[lang].yearly);
+const planLabel = (lang: Lang, p: PlanId) => PLAN_META[p]?.[lang] || PLAN_META.monthly[lang];
 
 function SubStatusBadge({ lang, v }: { lang: Lang; v: SubValue }) {
   const st = effStatus(v);
@@ -5672,39 +5758,104 @@ function InstaPayBox({ lang }: { lang: Lang }) {
   );
 }
 
-function PricingPlans({ lang, onChoose }: { lang: Lang; onChoose: (p: PlanId) => void }) {
-  const t = T[lang];
-  const planCard = (p: PlanId, highlight: boolean) => (
-    <div className={`${card} p-6 relative ${highlight ? 'border-2 border-[var(--gold)] shadow-xl lg:-translate-y-2' : ''}`}>
-      {highlight && (
-        <span className="absolute -top-3.5 start-6 bg-[var(--gold)] text-[#0F172A] text-xs font-black rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
-          <Crown className="w-3.5 h-3.5" /> {t.mostPopular} — {t.saveYearly}
-        </span>
-      )}
-      <div className="flex items-center gap-3">
-        <IconBadge icon={p === 'monthly' ? CalendarDays : Crown} tone={p === 'monthly' ? 'teal' : 'gold'} size="lg" />
-        <div className="font-black text-xl">{planLabel(lang, p)}</div>
+/* قائمة مميزات باقة: المفتوحة بصح والمقفولة بقفل + شروط الباقة */
+function PlanFeaturesList({ lang, plan, showTerms = true }: { lang: Lang; plan: PlanId; showTerms?: boolean }) {
+  const L = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  const open = planOpenFeatures(plan, lang);
+  const locked = planLockedFeatures(plan, lang);
+  return (
+    <div>
+      <div className="text-sm font-black text-[var(--teal)] flex items-center gap-1.5">
+        <LockOpen className="w-4 h-4" /> {L('المميزات المفتوحة في الباقة دي', 'Included in this plan')}
       </div>
-      <div className="mt-4 flex items-end gap-2">
-        <span className="text-5xl font-black num">{PLAN_AMOUNT[p]}</span>
-        <span className="font-extrabold text-[var(--muted)] pb-1.5">{t.egp} {p === 'monthly' ? t.perMonth : t.perYear}</span>
-      </div>
-      <ul className="mt-5 space-y-2.5">
-        {t.planFeatures.map((f) => (
+      <ul className="mt-2.5 space-y-2">
+        {open.map((f) => (
           <li key={f} className="flex gap-2.5 font-semibold text-sm leading-6 text-slate-700">
             <CheckCircle2 className="w-5 h-5 text-[var(--teal)] shrink-0" /><span className="[overflow-wrap:anywhere]">{f}</span>
           </li>
         ))}
       </ul>
-      <button onClick={() => onChoose(p)} className={`${highlight ? btnGold : btnTeal} mt-6 w-full`}>
-        <BadgeCheck className="w-5 h-5" /> {t.choosePlan}
-      </button>
+      {locked.length > 0 && (
+        <>
+          <div className="mt-4 text-sm font-black text-[var(--muted)] flex items-center gap-1.5">
+            <Lock className="w-4 h-4" /> {L('غير متاح في الباقة دي', 'Not included in this plan')}
+          </div>
+          <ul className="mt-2.5 space-y-2">
+            {locked.map((f) => (
+              <li key={f} className="flex gap-2.5 font-semibold text-sm leading-6 text-slate-400">
+                <Lock className="w-5 h-5 shrink-0" />
+                <span className="[overflow-wrap:anywhere]">{f} <span className="text-xs font-black text-[var(--gold)]">— {L('متاح في باقة أعلى', 'available in a higher plan')}</span></span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {showTerms && (
+        <div className="mt-4 bg-slate-50 border border-[var(--line)] rounded-2xl px-4 py-3.5">
+          <div className="text-sm font-black flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[var(--gold)]" /> {L('شروط الباقة', 'Plan terms')}</div>
+          <ul className="mt-2 space-y-1.5">
+            {planTerms(plan, lang).map((term) => (
+              <li key={term} className="flex gap-2 text-[13px] font-semibold leading-6 text-slate-600">
+                <span className="text-[var(--gold)] font-black shrink-0">•</span>
+                <span className="[overflow-wrap:anywhere]">{term}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
+}
+
+function PricingPlans({ lang, onChoose, currentPlan = null }: {
+  lang: Lang; onChoose: (p: PlanId) => void; currentPlan?: PlanId | null;
+}) {
+  const t = T[lang];
+  const L = (ar: string, en: string) => (lang === 'ar' ? ar : en);
+  const tones: Record<PlanId, Tone> = { monthly: 'teal', quarterly: 'navy', semiannual: 'purple', yearly: 'gold' };
+  const planCard = (p: PlanId) => {
+    const highlight = p === 'yearly';
+    const isCurrent = currentPlan === p;
+    const isUpgrade = !!currentPlan && PLAN_RANK[p] > PLAN_RANK[currentPlan];
+    return (
+      <div key={p} className={`${card} p-6 relative flex flex-col ${highlight ? 'border-2 border-[var(--gold)] shadow-xl' : ''} ${isCurrent ? 'border-2 border-[var(--teal)] shadow-lg' : ''}`}>
+        {highlight && (
+          <span className="absolute -top-3.5 start-6 bg-[var(--gold)] text-[#0F172A] text-xs font-black rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
+            <Crown className="w-3.5 h-3.5" /> {t.mostPopular} — {L('كل الأدوات مفتوحة', 'all tools unlocked')}
+          </span>
+        )}
+        {isCurrent && (
+          <span className="absolute -top-3.5 end-6 bg-[var(--teal)] text-white text-xs font-black rounded-full px-3.5 py-1.5 flex items-center gap-1.5">
+            <BadgeCheck className="w-3.5 h-3.5" /> {L('باقتك الحالية', 'Your current plan')}
+          </span>
+        )}
+        <div className="flex items-center gap-3">
+          <IconBadge icon={p === 'yearly' ? Crown : CalendarDays} tone={tones[p]} size="lg" />
+          <div>
+            <div className="font-black text-xl">{planLabel(lang, p)}</div>
+            <div className="text-xs font-bold text-[var(--muted)]">{fmt(PLAN_DAYS[p])} {L('يوم', 'days')}</div>
+          </div>
+        </div>
+        <div className="mt-4 flex items-end gap-2">
+          <span className="text-5xl font-black num">{fmt(PLAN_AMOUNT[p])}</span>
+          <span className="font-extrabold text-[var(--muted)] pb-1.5">{t.egp} {lang === 'ar' ? PLAN_META[p].perAr : PLAN_META[p].perEn}</span>
+        </div>
+        {isUpgrade && currentPlan && (
+          <div className="mt-3 bg-[var(--gold-soft)] border border-[var(--gold)]/50 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-[#8A6A2B]">
+            {L(`الترقية من باقتك الحالية بفرق السعر: ${fmt(Math.max(0, PLAN_AMOUNT[p] - PLAN_AMOUNT[currentPlan]))} جنيه`, `Upgrade from your current plan for the difference: ${fmt(Math.max(0, PLAN_AMOUNT[p] - PLAN_AMOUNT[currentPlan]))} EGP`)}
+          </div>
+        )}
+        <div className="mt-5 flex-1"><PlanFeaturesList lang={lang} plan={p} /></div>
+        <button onClick={() => onChoose(p)} disabled={isCurrent}
+          className={`${highlight ? btnGold : btnTeal} mt-6 w-full disabled:opacity-50`}>
+          <BadgeCheck className="w-5 h-5" /> {isCurrent ? L('دي باقتك الحالية', 'This is your current plan') : isUpgrade ? L('ترقية لهذه الباقة', 'Upgrade to this plan') : t.choosePlan}
+        </button>
+      </div>
+    );
+  };
   return (
-    <div className="grid md:grid-cols-2 gap-5 mt-6">
-      {planCard('monthly', false)}
-      {planCard('yearly', true)}
+    <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 mt-6 items-stretch">
+      {PLAN_ORDER.map(planCard)}
     </div>
   );
 }
@@ -5715,7 +5866,17 @@ function AdminPricingSettings({ lang, onSaved }: { lang: Lang; onSaved: () => vo
   const L = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const [recId, setRecId] = useState<string | null>(null);
   const [monthly, setMonthly] = useState(String(PLAN_AMOUNT.monthly));
+  const [quarterly, setQuarterly] = useState(String(PLAN_AMOUNT.quarterly));
+  const [semiannual, setSemiannual] = useState(String(PLAN_AMOUNT.semiannual));
   const [yearly, setYearly] = useState(String(PLAN_AMOUNT.yearly));
+  const [featText, setFeatText] = useState<Record<PlanId, string>>(() => ({
+    monthly: planOpenFeatures('monthly', 'ar').join('\n'), quarterly: planOpenFeatures('quarterly', 'ar').join('\n'),
+    semiannual: planOpenFeatures('semiannual', 'ar').join('\n'), yearly: planOpenFeatures('yearly', 'ar').join('\n'),
+  }));
+  const [termsText, setTermsText] = useState<Record<PlanId, string>>(() => ({
+    monthly: planTerms('monthly', 'ar').join('\n'), quarterly: planTerms('quarterly', 'ar').join('\n'),
+    semiannual: planTerms('semiannual', 'ar').join('\n'), yearly: planTerms('yearly', 'ar').join('\n'),
+  }));
   const [number, setNumber] = useState(INSTAPAY_NUMBER);
   const [url, setUrl] = useState(INSTAPAY_URL);
   const [busy, setBusy] = useState(false);
@@ -5725,25 +5886,36 @@ function AdminPricingSettings({ lang, onSaved }: { lang: Lang; onSaved: () => vo
     loadPricingSettings().then((rec) => {
       if (!rec) return;
       setRecId(rec.id);
-      setMonthly(String(PLAN_AMOUNT.monthly)); setYearly(String(PLAN_AMOUNT.yearly));
+      setMonthly(String(PLAN_AMOUNT.monthly)); setQuarterly(String(PLAN_AMOUNT.quarterly));
+      setSemiannual(String(PLAN_AMOUNT.semiannual)); setYearly(String(PLAN_AMOUNT.yearly));
+      setFeatText({
+        monthly: planOpenFeatures('monthly', 'ar').join('\n'), quarterly: planOpenFeatures('quarterly', 'ar').join('\n'),
+        semiannual: planOpenFeatures('semiannual', 'ar').join('\n'), yearly: planOpenFeatures('yearly', 'ar').join('\n'),
+      });
+      setTermsText({
+        monthly: planTerms('monthly', 'ar').join('\n'), quarterly: planTerms('quarterly', 'ar').join('\n'),
+        semiannual: planTerms('semiannual', 'ar').join('\n'), yearly: planTerms('yearly', 'ar').join('\n'),
+      });
       setNumber(INSTAPAY_NUMBER); setUrl(INSTAPAY_URL);
     }).catch(() => { /* القيم الحالية تفضل */ });
   }, []);
   async function save() {
-    const m = Number(monthly), y = Number(yearly);
+    const m = Number(monthly), q = Number(quarterly), s6 = Number(semiannual), y = Number(yearly);
     setMsg(''); setErr('');
-    if (!m || m <= 0 || !y || y <= 0) { setErr(L('اكتب سعر شهري وسنوي صحيحين أكبر من صفر.', 'Enter valid monthly and yearly prices above zero.')); return; }
+    if (!m || m <= 0 || !q || q <= 0 || !s6 || s6 <= 0 || !y || y <= 0) { setErr(L('اكتب أسعار الباقات الأربع صحيحة وأكبر من صفر.', 'Enter valid prices above zero for all four plans.')); return; }
     if (number.replace(/\D/g, '').length < 10) { setErr(L('اكتب رقم إنستاباي صحيح.', 'Enter a valid InstaPay number.')); return; }
     if (url.trim() && !/^https:\/\//i.test(url.trim())) { setErr(L('رابط التحويل لازم يبدأ بـ https://', 'The transfer link must start with https://')); return; }
     setBusy(true);
     try {
       const rec = await savePricingSettings(recId, {
-        monthly: m, yearly: y, instapayNumber: number.trim(), instapayUrl: url.trim(),
+        monthly: m, quarterly: q, semiannual: s6, yearly: y,
+        instapayNumber: number.trim(), instapayUrl: url.trim(),
+        planFeatures: featText, planTerms: termsText,
         updatedAt: new Date().toISOString(),
       });
       setRecId(rec.id);
-      await logActivity({ actor: ADMIN_USERNAME, username: ADMIN_USERNAME, name: L('الأدمن العام', 'General admin'), action: 'pricing_update', details: `تعديل الأسعار: الشهري ${m} جنيه، السنوي ${y} جنيه، رقم إنستاباي ${number.trim()}` });
-      setMsg(L(`تم الحفظ — الأسعار الجديدة (${m} شهري / ${y} سنوي) ورقم إنستاباي هيظهروا للمستخدمين في التسجيل والأسعار فورا.`, `Saved — the new prices (${m} monthly / ${y} yearly) and InstaPay number now show to users in registration and pricing.`));
+      await logActivity({ actor: ADMIN_USERNAME, username: ADMIN_USERNAME, name: L('الأدمن العام', 'General admin'), action: 'pricing_update', details: `تعديل الأسعار والمميزات والشروط: شهري ${m}، 3 أشهر ${q}، 6 أشهر ${s6}، سنوي ${y} جنيه، رقم إنستاباي ${number.trim()}` });
+      setMsg(L(`تم الحفظ — أسعار الباقات الأربع (${m} / ${q} / ${s6} / ${y}) والمميزات والشروط ورقم إنستاباي هيظهروا للمستخدمين في التسجيل وصفحة الأسعار فورا.`, `Saved — all four plan prices (${m} / ${q} / ${s6} / ${y}), features, terms and the InstaPay number now show to users in registration and pricing.`));
       onSaved();
     } catch { setErr(t.saveError); }
     finally { setBusy(false); }
@@ -5755,9 +5927,13 @@ function AdminPricingSettings({ lang, onSaved }: { lang: Lang; onSaved: () => vo
       <h2 className="font-black text-lg flex items-center gap-2.5"><IconBadge icon={Settings} tone="gold" size="sm" /> {L('تعديل الأسعار وبيانات إنستاباي', 'Edit prices & InstaPay details')}</h2>
       <p className="mt-2 text-sm font-semibold text-[var(--muted)] leading-6">{L('أي تعديل هنا بيتحفظ ويظهر للمستخدمين في صفحة التسجيل واختيار الخطة والدفع بإنستاباي.', 'Any change here is saved and shown to users in registration, plan choice, and InstaPay payment.')}</p>
       <div className="mt-4 grid sm:grid-cols-2 gap-3.5">
-        <label className="block"><span className={labelCls}>{L('سعر الخطة الشهرية (جنيه)', 'Monthly price (EGP)')} *</span>
+        <label className="block"><span className={labelCls}>{L('سعر الباقة الشهرية (جنيه)', 'Monthly price (EGP)')} *</span>
           <input value={monthly} onChange={(e) => setMonthly(e.target.value)} inputMode="numeric" dir="ltr" className={`${inputCls} text-left`} /></label>
-        <label className="block"><span className={labelCls}>{L('سعر الخطة السنوية (جنيه)', 'Yearly price (EGP)')} *</span>
+        <label className="block"><span className={labelCls}>{L('سعر باقة 3 أشهر (جنيه)', '3-month price (EGP)')} *</span>
+          <input value={quarterly} onChange={(e) => setQuarterly(e.target.value)} inputMode="numeric" dir="ltr" className={`${inputCls} text-left`} /></label>
+        <label className="block"><span className={labelCls}>{L('سعر باقة 6 أشهر (جنيه)', '6-month price (EGP)')} *</span>
+          <input value={semiannual} onChange={(e) => setSemiannual(e.target.value)} inputMode="numeric" dir="ltr" className={`${inputCls} text-left`} /></label>
+        <label className="block"><span className={labelCls}>{L('سعر الباقة السنوية (جنيه)', 'Yearly price (EGP)')} *</span>
           <input value={yearly} onChange={(e) => setYearly(e.target.value)} inputMode="numeric" dir="ltr" className={`${inputCls} text-left`} /></label>
         <label className="block"><span className={labelCls}>{L('رقم إنستاباي للتحويل', 'InstaPay transfer number')} *</span>
           <input value={number} onChange={(e) => setNumber(e.target.value)} inputMode="tel" dir="ltr" className={`${inputCls} text-left`} /></label>
@@ -7501,7 +7677,11 @@ function AdminPanelPro({ lang, subscribers, reload }: { lang: Lang; subscribers:
 
 
 /* ================= app ================= */
-type Stage = 'welcome' | 'input' | 'mapped' | 'dashboard' | 'rep' | 'person' | 'report' | 'pivot' | 'pricing' | 'account' | 'admin' | 'support';
+type Stage = 'welcome' | 'input' | 'mapped' | 'dashboard' | 'rep' | 'person' | 'report' | 'pivot' | 'pricing' | 'account' | 'admin' | 'support' | 'manage';
+
+/* أسعار الاستخدام الافتراضية قبل تحميل الأسعار الحقيقية من قاعدة البيانات —
+   قيمة فارغة بدون أسعار حتى لا يُحسب أي مبلغ قبل التحميل */
+const DEFAULT_USAGE_PRICING = { enabled: true, prices: {} as Record<string, number>, updatedAt: '', updatedBy: '' };
 
 export default function App() {
   const [stage, setStage] = useState<Stage>('welcome');
@@ -7516,6 +7696,15 @@ export default function App() {
   const [pricingVersion, setPricingVersion] = useState(0);
   const [rememberedUsername, setRememberedUsername] = useState('');
   const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [lockedFeature, setLockedFeature] = useState<FeatureId | null>(null);
+  /* المحاسبة بالاستخدام: عداد المستحق + رسالة الخصم الصغيرة */
+  const [usageDue, setUsageDue] = useState(0);
+  const [usageToast, setUsageToast] = useState('');
+  const usagePricingRef = useRef<UsagePricing>(DEFAULT_USAGE_PRICING);
+  const usageDueRef = useRef(0);
+  const usageQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const usageToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [upgradeMonths, setUpgradeMonths] = useState(0);
   const [sheet, setSheet] = useState<SheetData | null>(null);
   const [kind, setKind] = useState<SheetKind>('generic');
   const [picks, setPicks] = useState<Picks>({ date: -1, value: -1, category: -1, person: -1 });
@@ -7534,6 +7723,8 @@ export default function App() {
   const [pivotConfig, setPivotConfig] = useState<PivotConfig | null>(null);
   const [pivotReport, setPivotReport] = useState<{ data: ReportData; sheet: SheetData } | null>(null);
   function openPerson(name: string, ctx: PersonCtx, back: Stage = 'dashboard') {
+    if (!guardFeature('personFile')) return;
+    chargeUsage('personFile');
     setPersonCtx(ctx); setSelectedPerson(name); setPersonReport(null); setPersonBack(back); setStage('person');
   }
   const [sFilters, setSFilters] = useState<SFilter>({ rep: '', region: '', status: '', q: '', from: '', to: '' });
@@ -7561,13 +7752,19 @@ export default function App() {
     loadPricingSettings().then(() => setPricingVersion((v) => v + 1)).catch(() => { /* الأسعار الافتراضية */ });
   }, []); // eslint-disable-line
   useEffect(() => { window.scrollTo({ top: 0 }); }, [stage, selectedRep]);
+  /* تحميل أسعار الاستخدام وعداد المستحق عند الدخول وعند الرجوع من حسابي/الإدارة */
+  useEffect(() => {
+    if (currentSubId && (stage === 'input' || stage === 'manage')) void refreshUsage();
+  }, [currentSubId, stage]); // eslint-disable-line
 
   const cols = useMemo(() => (sheet ? analyze(sheet) : []), [sheet]);
   const salesCols = useMemo<SalesCols>(() => (sheet ? detectSalesCols(sheet) : { rep: -1, region: -1, client: -1, product: -1, date: -1, qty: -1, sales: -1, collected: -1, remaining: -1, target: -1, status: -1 }), [sheet]);
   const isSales = kind === 'sales' && salesCols.rep >= 0 && salesCols.sales >= 0;
 
   function openPivot() {
+    if (!guardFeature('pivot')) return;
     if (!sheet) return;
+    if (stage !== 'pivot') chargeUsage('pivot');
     if (!pivotConfig) setPivotConfig(defaultPivotConfig(sheet, cols, picks));
     setError(''); setStage('pivot');
   }
@@ -7658,6 +7855,7 @@ export default function App() {
       void logActivity({ actor: leaving.value.username, username: leaving.value.username, name: leaving.value.name, action: 'logout', details: `تسجيل خروج — ${leaving.value.name} (@${leaving.value.username})`, plan: leaving.value.plan });
     }
     setLogoutConfirm(false);
+    setUsageDue(0); usageDueRef.current = 0; setUsageToast('');
     setAuthView('welcome');
     setWorkspace('user'); REPORT_USER = '';
     setCurrentSubId(null);
@@ -7671,6 +7869,8 @@ export default function App() {
     setStage('welcome');
   }
   function openTemplate(t: TemplateDef) {
+    if (!guardFeature('dashboard')) return;
+    chargeUsage('dashboard');
     loadSheet(t.build(), t.kind, { go: 'dashboard', note: 'قالب تجريبي ببيانات افتراضية — عدّل الأعمدة أو البيانات من «خريطة الأعمدة»، أو احفظه كمشروع باسمك.' });
   }
   function openProject(p: ProjectRecord) {
@@ -7854,7 +8054,78 @@ export default function App() {
   }, [sheet, isSales, s, g]);
 
   const currentSub = currentSubId ? subscribers.find((s) => s.id === currentSubId) || null : null;
-  const h1 = stage === 'pricing' ? t.pricingTitle
+  /* ربط الأدوات بالباقة المدفوعة فعليا: السوبر أدمن كل حاجة مفتوحة، وبدون اشتراك نشط الكل مقفول */
+  const activePlan: PlanId | null = currentSub && effStatus(currentSub.value) === 'active' ? currentSub.value.plan : null;
+  const currentRank = workspace === 'admin' ? 99 : activePlan ? PLAN_RANK[activePlan] : 0;
+  function canUse(f: FeatureId): boolean {
+    return currentRank >= (FEATURES.find((x) => x.id === f)?.minRank ?? 99);
+  }
+  function guardFeature(f: FeatureId): boolean {
+    if (canUse(f)) return true;
+    setLockedFeature(f);
+    return false;
+  }
+  /* خصم استخدام ميزة فعليا: لا خصم للأدمن/السوبر أدمن، ولا للأداة المقفولة بالباقة
+     (كل نقاط الاستدعاء بعد guardFeature)، ولا لو المحاسبة موقوفة من الإدارة.
+     السعر والمستحق بيتجابوا طازة قبل التسجيل عشان تعديلات الأدمن تسري فورا. */
+  function showUsageToast(text: string) {
+    setUsageToast(text);
+    if (usageToastTimer.current) clearTimeout(usageToastTimer.current);
+    usageToastTimer.current = setTimeout(() => setUsageToast(''), 5000);
+  }
+  async function refreshUsage() {
+    if (!currentSub || workspace === 'admin' || isSuperAdmin(currentSub.value.username)) return;
+    try {
+      const data = await loadUsageData();
+      usagePricingRef.current = data.pricing;
+      const due = usageDueFor(data, { id: currentSub.id, name: currentSub.value.name, username: currentSub.value.username });
+      usageDueRef.current = due;
+      setUsageDue(due);
+    } catch { /* العداد الحالي يفضل */ }
+  }
+  function chargeUsage(feature: UsageFeatureId) {
+    if (workspace === 'admin' || !currentSub || isSuperAdmin(currentSub.value.username)) return;
+    const user = currentSub;
+    usageQueueRef.current = usageQueueRef.current.then(async () => {
+      let pricing = usagePricingRef.current;
+      try {
+        const data = await loadUsageData();
+        pricing = data.pricing;
+        usagePricingRef.current = pricing;
+        usageDueRef.current = usageDueFor(data, { id: user.id, name: user.value.name, username: user.value.username });
+      } catch { /* نكمل بالأسعار والمستحق المعروفين */ }
+      if (!pricing.enabled) return;
+      const amount = pricing.prices[feature];
+      if (!amount || amount <= 0) return;
+      const totalDueAfter = Math.round((usageDueRef.current + amount) * 100) / 100;
+      try {
+        await createUsageLog({
+          userId: user.id, username: user.value.username, name: user.value.name,
+          email: user.value.username.includes('@') ? user.value.username : '',
+          feature, featureLabel: usageLabel(feature), amount, totalDueAfter,
+          at: new Date().toISOString(),
+        });
+        usageDueRef.current = totalDueAfter;
+        setUsageDue(totalDueAfter);
+        showUsageToast(`تم خصم ${fmtMoney(amount)} جنيه مقابل ${usageLabel(feature)} — إجمالي مستحق الاستخدام ${fmtMoney(totalDueAfter)} جنيه`);
+      } catch {
+        showUsageToast(`تعذر تسجيل مبلغ ${usageLabel(feature)} (${fmtMoney(amount)} جنيه) في محفظة الاستخدام — راجع اتصالك.`);
+      }
+    });
+  }
+  function openDashboard() {
+    if (!guardFeature('dashboard')) return;
+    if (stage !== 'dashboard') chargeUsage('dashboard');
+    setStage('dashboard');
+  }
+  function openManagerReport() {
+    if (!guardFeature('managerReport')) return;
+    chargeUsage('managerReport');
+    setPersonReport(null); setPivotReport(null); setStage('report');
+  }
+  const lockMark = (f: FeatureId) => (!canUse(f) ? <Lock className="w-4 h-4 shrink-0 text-[var(--gold)]" /> : null);
+  const h1 = stage === 'manage' ? (lang === 'ar' ? 'نظام إدارة المستخدمين والاشتراكات والمدفوعات' : 'Users, subscriptions & payments management')
+    : stage === 'pricing' ? t.pricingTitle
     : stage === 'account' ? t.accountTitle
     : stage === 'admin' ? t.adminTitle
     : stage === 'input' ? 'إدخال البيانات وتحليلها'
@@ -7922,6 +8193,9 @@ export default function App() {
                 <button onClick={() => setStage('account')} className={navItem(stage === 'account')}>
                   <AtSign className="w-5 h-5 shrink-0" /> {t.navAccount}
                 </button>
+                <button onClick={() => setStage('manage')} className={navItem(stage === 'manage')}>
+                  <Database className="w-5 h-5 shrink-0" /> {lang === 'ar' ? 'نظام الإدارة الكامل' : 'Full management system'}
+                </button>
                 <button onClick={() => { void reloadSubscribers(); setStage('admin'); }} className={navItem(stage === 'admin')}>
                   <Settings className="w-5 h-5 shrink-0" /> {t.navAdmin}
                   {subscribers.some((x) => effStatus(x.value) === 'pending') && (
@@ -7945,6 +8219,9 @@ export default function App() {
                 </button>
                 <button onClick={() => setStage('support')} className={navItem(stage === 'support')}>
                   <MessageCircle className="w-5 h-5 shrink-0" /> {lang === 'ar' ? 'مشكلة / طلب دعم' : 'Issue / support'}
+                </button>
+                <button onClick={() => setStage('manage')} className={navItem(stage === 'manage')}>
+                  <Database className="w-5 h-5 shrink-0" /> {lang === 'ar' ? 'حسابي والباقات والدفع والإدارة' : 'Account, plans, payment & management'}
                 </button>
               </>
             )}
@@ -8037,6 +8314,37 @@ export default function App() {
             </div>
           )}
 
+          {/* ============ PRICING (مستخدم) — مميزات باقته والترقية ============ */}
+          {workspace === 'user' && stage === 'pricing' && (
+            <div className="mt-6 space-y-6">
+              <section className={`${card} p-5 sm:p-6 border-2 ${activePlan ? 'border-[var(--teal)]/40' : 'border-[var(--gold)]/60'}`}>
+                <h2 className="font-black text-lg flex items-center gap-2.5">
+                  <IconBadge icon={activePlan ? BadgeCheck : Lock} tone={activePlan ? 'teal' : 'gold'} size="sm" />
+                  {activePlan
+                    ? (lang === 'ar' ? `باقتك الحالية: ${planLabel(lang, activePlan)} — دي مميزاتها المفتوحة والمقفولة` : `Your current plan: ${planLabel(lang, activePlan)} — included and locked features`)
+                    : (lang === 'ar' ? 'مفيش اشتراك نشط على حسابك — كل الأدوات مقفولة لحد ما تشترك وتتأكد عملية الدفع' : 'No active subscription — all tools are locked until you subscribe and payment is confirmed')}
+                </h2>
+                {activePlan && currentSub && (
+                  <>
+                    <p className="mt-2 text-sm font-bold text-[var(--muted)]">
+                      {t.endsOn}: <span className="num">{currentSub.value.endDate || '—'}</span>
+                      {' · '}{t.remainingDays}: <span className="num">{daysLeft(currentSub.value.endDate) === null ? '—' : `${fmt(Math.max(0, daysLeft(currentSub.value.endDate)!))} ${t.days}`}</span>
+                    </p>
+                    <div className="mt-4"><PlanFeaturesList lang={lang} plan={activePlan} /></div>
+                  </>
+                )}
+              </section>
+              <PricingPlans key={pricingVersion} lang={lang} currentPlan={activePlan}
+                onChoose={(p) => { setChosenPlan(p); setUpgradeMonths(PLAN_META[p].months); setStage('manage'); }} />
+              <InstaPayBox lang={lang} />
+              <p className="text-sm font-bold text-[var(--muted)] leading-7">
+                {lang === 'ar'
+                  ? 'اختيار أي باقة هيوديك لصفحة الدفع وتأكيد الاشتراك والباقة مختارة جاهزة — اكتب مرجع تحويل إنستاباي، وبعد تأكيد الدفع والمرجع من الإدارة تتفتح أدوات الباقة فورا. الترقية من باقة قائمة بفرق السعر.'
+                  : 'Choosing a plan opens the payment page with that plan preselected — enter the InstaPay reference, and once payment is confirmed the plan tools unlock immediately. Upgrades are charged the price difference.'}
+              </p>
+            </div>
+          )}
+
           {/* ============ ACCOUNT (أدمن فقط) ============ */}
           {workspace === 'admin' && stage === 'account' && (
             <AdminAccount lang={lang} subscribers={subscribers} />
@@ -8047,13 +8355,36 @@ export default function App() {
             <AdminPanelPro lang={lang} subscribers={subscribers} reload={reloadSubscribers} />
           )}
 
+          {/* ============ نظام إدارة المستخدمين والاشتراكات والمدفوعات ============ */}
+          {stage === 'manage' && (
+            <ManagementSystem currentSubId={currentSubId} upgradeMonths={upgradeMonths} onDataChanged={() => void reloadSubscribers()} />
+          )}
+
           {/* ============ SUPPORT (مستخدم فقط) ============ */}
           {workspace === 'user' && stage === 'support' && (
             <SupportForm lang={lang} currentSub={currentSub} />
           )}
 
+          {/* أداة مقفولة بالباقة الحالية */}
+          {workspace === 'user' && currentRank === 0 && ['input', 'mapped', 'dashboard', 'rep', 'person', 'pivot', 'report'].includes(stage) && (
+            <section className={`${card} mt-8 p-6 sm:p-10 text-center border-2 border-[var(--gold)]/60`}>
+              <span className="mx-auto flex w-16 h-16 rounded-2xl bg-[var(--gold-soft)] items-center justify-center">
+                <Lock className="w-8 h-8 text-[var(--gold)]" />
+              </span>
+              <h2 className="mt-4 font-black text-2xl">{lang === 'ar' ? 'الأدوات مقفولة — مفيش اشتراك نشط' : 'Tools are locked — no active subscription'}</h2>
+              <p className="mt-2 font-semibold text-[var(--muted)] leading-7 max-w-xl mx-auto">
+                {lang === 'ar'
+                  ? 'هذه الميزة غير متاحة في باقتك الحالية. اختر باقة من صفحة الأسعار، وبعد تأكيد الدفع ومرجع التحويل تتفتح أدوات باقتك فورا.'
+                  : 'This feature is not available in your current plan. Choose a plan from pricing; once payment is confirmed your plan tools unlock immediately.'}
+              </p>
+              <button onClick={() => setStage('pricing')} className={`${btnGold} mt-6 mx-auto text-lg px-8 py-4`}>
+                <Wallet className="w-6 h-6" /> {lang === 'ar' ? 'ترقية الباقة — صفحة الأسعار' : 'Upgrade — pricing page'}
+              </button>
+            </section>
+          )}
+
           {/* ============ INPUT ============ */}
-          {stage === 'input' && (
+          {stage === 'input' && currentRank >= 1 && (
             <>
               <section className="mt-4 flex flex-col sm:flex-row items-center gap-5 rounded-[18px] border border-[var(--line)] bg-gradient-to-l from-[var(--teal-soft)] via-white to-[var(--gold-soft)] px-6 py-5">
                 <BrandLogo className="w-44 sm:w-56" />
@@ -8076,7 +8407,7 @@ export default function App() {
           )}
 
           {/* ============ MAPPED ============ */}
-          {stage === 'mapped' && sheet && (
+          {stage === 'mapped' && sheet && currentRank >= 1 && (
             <>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-2 font-bold text-sm bg-[var(--surface)] border border-[var(--line)] rounded-xl px-3.5 py-2 max-w-full">
@@ -8103,14 +8434,14 @@ export default function App() {
           )}
 
           {/* ============ SALES DASHBOARD ============ */}
-          {stage === 'dashboard' && sheet && isSales && s && (
+          {stage === 'dashboard' && sheet && isSales && s && currentRank >= 1 && (
             <div className="mt-8 space-y-6">
               <div className="flex flex-wrap gap-3">
                 <button onClick={openPivot} className="flex items-center justify-center gap-2.5 bg-[var(--purple)] text-white font-extrabold rounded-2xl px-6 py-3.5 text-base hover:brightness-110 hover:-translate-y-0.5 hover:shadow-xl transition-all">
                   <LayoutGrid className="w-5 h-5" /> إنشاء Pivot Table
                 </button>
-                <button onClick={() => { setPersonReport(null); setPivotReport(null); setStage('report'); }} className={btnPrimary}>
-                  <FileText className="w-5 h-5" /> تقرير المدير
+                <button onClick={openManagerReport} className={btnPrimary}>
+                  {canUse('managerReport') ? <FileText className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تقرير المدير
                 </button>
                 <button onClick={() => downloadCSV(sheet)} className={btnGhost}>
                   <Download className="w-5 h-5" /> البيانات CSV
@@ -8285,8 +8616,8 @@ export default function App() {
                 <button onClick={openPivot} className="flex items-center justify-center gap-2.5 bg-[var(--purple)] text-white font-extrabold rounded-2xl px-6 py-3.5 text-base hover:brightness-110 hover:-translate-y-0.5 hover:shadow-xl transition-all">
                   <LayoutGrid className="w-5 h-5" /> إنشاء Pivot Table
                 </button>
-                <button onClick={() => { setPersonReport(null); setPivotReport(null); setStage('report'); }} className={btnPrimary}>
-                  <FileText className="w-5 h-5" /> تقرير المدير
+                <button onClick={openManagerReport} className={btnPrimary}>
+                  {canUse('managerReport') ? <FileText className="w-5 h-5" /> : <Lock className="w-5 h-5 text-[var(--gold)]" />} تقرير المدير
                 </button>
                 <button onClick={() => downloadCSV(sheet)} className={btnGhost}>
                   <Download className="w-5 h-5" /> البيانات CSV
