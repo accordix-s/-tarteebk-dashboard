@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Archive, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, AtSign, BadgeCheck, Ban, Banknote, BarChart3, Bell, Boxes, Briefcase, Building2, Calculator, CalendarClock, CalendarDays, CalendarPlus, CheckCircle2, ChevronDown, ChevronLeft, CircleDollarSign, ClipboardList, ClipboardPaste, Clock, Columns3, Copy, CreditCard, Crown, Database, Download, Eraser, Eye, Facebook, FileCheck2, FileSpreadsheet, FileText, FileUp, FileWarning, Filter, Flame, FolderOpen, Gauge, Globe, HandCoins, History, Info, KeyRound, Landmark, Languages, Layers, LayoutDashboard, LayoutGrid, LayoutTemplate, Lightbulb, ListChecks, Lock, LockOpen, LogIn, LogOut, Mail, MapPin, MessageCircle, Package, Pause, Pencil, Percent, Phone, PieChart as PieIcon, Play, Plus, Receipt, RefreshCw, RotateCcw, Rows3, Save, Search, Send, Settings, ShieldCheck, Sigma, SlidersHorizontal, Smartphone, Sparkles, Table2, Target, Trash2, TrendingDown, TrendingUp, Trophy, Upload, User, UserCheck, UserX, Users, Wallet, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell as RCell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import logoUrl from './assets/tarteebk-logo.png';
-const __UB = (() => {
 /* ================= نظام المحاسبة بالاستخدام =================
    كل استخدام فعلي لميزة = سجل في usage_log بالمبلغ وإجمالي المستحق بعده.
    أسعار الميزات وتفعيل/إيقاف المحاسبة في usage_pricing (يعدّلها الأدمن).
@@ -103,7 +102,7 @@ interface UsageData {
   logs: Rec<UsageLogValue>[];
   payments: Rec<UsagePaymentValue>[];
 }
-export async function loadUsageData(): Promise<UsageData> {
+async function loadUsageData(): Promise<UsageData> {
   const [pricingRecs, logs, payments] = await Promise.all([
     listRecs<UsagePricing>('usage_pricing'),
     listRecs<UsageLogValue>('usage_log'),
@@ -131,7 +130,7 @@ function usageDueFor(data: Pick<UsageData, 'logs' | 'payments'>, user: UsageUser
   return Math.max(0, Math.round((charged - paid) * 100) / 100);
 }
 
-export async function createUsageLog(value: UsageLogValue): Promise<Rec<UsageLogValue>> {
+async function createUsageLog(value: UsageLogValue): Promise<Rec<UsageLogValue>> {
   return (await api('records.create', {
     collection: 'usage_log', value, idempotency_key: uid('usage'),
   })) as Rec<UsageLogValue>;
@@ -653,10 +652,6 @@ function UsageAdmin() {
   );
 }
 
-return { SUPER_ADMIN_EMAIL, USAGE_INSTAPAY, USAGE_FEATURES, usageLabel, DEFAULT_USAGE_PRICING, isSuperAdmin, fmtMoney, usageDueFor, UsageWallet, UsageAdmin };
-})();
-const { UsageWallet, UsageAdmin } = __UB;
-const ManagementSystem = (() => {
 /* ================= نظام إدارة المستخدمين والاشتراكات والمدفوعات =================
    قاعدة بيانات واحدة عبر سجلات التطبيق المشتركة:
    subscribers (Users) · mgmt_plans (Plans) · mgmt_subscriptions (Subscriptions)
@@ -2791,8 +2786,6 @@ function ManagementSystem({ currentSubId, onDataChanged, upgradeMonths }: {
   );
 }
 
-return ManagementSystem;
-})();
 /* أدوات النظام المرتبطة بباقة الاشتراك — تُعرّف هنا لأن مكوّنات التصدير قبل قسم الاشتراكات */
 type FeatureId = 'upload' | 'dashboard' | 'dataTable' | 'excelExport' | 'personFile' | 'pivot' | 'pdfExport' | 'managerReport' | 'emailExport' | 'prioritySupport';
 type GateFn = (f: FeatureId) => boolean;
