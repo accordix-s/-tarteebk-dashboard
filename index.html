@@ -1,158 +1,154 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ترتيبك | Tarteebk</title><link rel="icon" href="logo.jpg">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tarteebk | ترتيبك</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial}body{margin:0;color:#0f172a;background:radial-gradient(1100px 650px at 92% -10%,#0e749066,transparent),radial-gradient(900px 600px at -10% 110%,#d4af3745,transparent),linear-gradient(135deg,#02101f,#06233f 45%,#073b5e 75%,#0e7490);min-height:100vh}
-.hidden{display:none!important}.wrap{max-width:1240px;margin:auto;padding:26px 18px 50px}
-nav{display:flex;justify-content:space-between;align-items:center;color:#fff}.brand{display:flex;gap:14px;align-items:center}.brand img{width:74px;height:74px;object-fit:cover;border-radius:18px;border:2px solid #d4af37;box-shadow:0 12px 35px #0008}.brand b{font-size:30px}.brand span{color:#f6d365;display:block;font-size:14px}
-.btn{border:0;border-radius:14px;padding:14px 22px;background:linear-gradient(135deg,#b8860b,#e9c767);color:#231a00;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 14px 30px #0006}.btn:hover{transform:translateY(-2px)}
-.btn.blue{background:linear-gradient(135deg,#073b5e,#0e7490);color:#fff}.btn.light{background:#fff;color:#073b5e}.btn.red{background:linear-gradient(135deg,#991b1b,#ef4444);color:#fff}.btn.green{background:linear-gradient(135deg,#047857,#10b981);color:#fff}.btn.amber{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff}.small{padding:8px 12px;font-size:13px;margin:2px}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding:48px 0 30px;color:#fff}
-.hero h1{font-size:64px;line-height:1.12;margin:14px 0}.hero h1 span{background:linear-gradient(90deg,#f6d365,#d4af37,#fff3c4);-webkit-background-clip:text;color:transparent}
-.hero p{font-size:20px;line-height:2;color:#dbeafe}.kicker{display:inline-block;background:#ffffff1c;border:1px solid #d4af3788;color:#f6d365;padding:8px 16px;border-radius:99px;font-weight:900}
-.logoCard{background:#fff;border-radius:36px;padding:18px;box-shadow:0 45px 110px #000b,0 0 0 3px #d4af3755;transform:rotate(-1deg)}.logoCard img{width:100%;border-radius:26px;display:block}
-.badges{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.badge{background:#ffffff18;border:1px solid #ffffff35;padding:10px 15px;border-radius:99px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:18px}.feat{background:linear-gradient(165deg,#fff,#eef7ff);border-radius:24px;padding:24px;box-shadow:0 22px 50px #0006;border-top:6px solid #d4af37}.feat .ic{font-size:42px}.feat h3{color:#073b5e;font-size:22px}.feat p{line-height:1.9;color:#475569}
-.price{text-align:center}.price b{font-size:46px;color:#073b5e}.price.hot{outline:3px solid #d4af37;transform:scale(1.03)}
-.card{background:linear-gradient(180deg,#fff,#f8fafc);border-radius:30px;padding:30px;box-shadow:0 35px 90px #000a;border:1px solid #d4af3766;max-width:520px;margin:30px auto}
-.card img.logo{width:190px;display:block;margin:auto;border-radius:24px}input,select{width:100%;padding:15px;margin:8px 0;border:1.5px solid #cbd5e1;border-radius:14px;font-size:16px}
-.eye{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer}.msg{text-align:center;color:#b91c1c;font-weight:900;min-height:24px}.ok{color:#047857!important}
-#app{display:grid;grid-template-columns:285px 1fr;min-height:100vh}aside{background:linear-gradient(180deg,#02101f,#073b5e);color:#fff;padding:22px;position:sticky;top:0;height:100vh;overflow:auto}
-aside img{width:100%;border-radius:24px;border:2px solid #d4af37;background:#fff}.sidebtn{display:block;width:100%;text-align:right;background:#ffffff12;color:#fff;border:1px solid #ffffff22;padding:14px;border-radius:14px;margin:9px 0;font-weight:900;cursor:pointer;font-size:16px}.sidebtn:hover,.sidebtn.on{background:linear-gradient(135deg,#b8860b,#e9c767);color:#231a00}
-main{padding:26px;background:linear-gradient(180deg,#eaf4fb,#f8fafc);min-height:100vh}.pagehead{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#06233f,#0e7490);color:#fff;border-radius:26px;padding:20px 24px;box-shadow:0 22px 50px #073b5e55;margin-bottom:20px}.pagehead img{width:82px;height:82px;object-fit:cover;border-radius:18px;border:2px solid #d4af37}.pagehead h2{margin:0;font-size:32px}
-.stat{background:#fff;border-radius:22px;padding:22px;box-shadow:0 16px 40px #0f172a1c;border-top:6px solid #d4af37}.stat b{font-size:36px;color:#073b5e}.panel{background:#fff;border-radius:24px;padding:24px;margin-top:20px;overflow:auto;box-shadow:0 16px 40px #0f172a18}
-table{width:100%;border-collapse:collapse;min-width:760px}th{background:#073b5e;color:#fff;padding:12px;text-align:right}td{padding:11px;border-bottom:1px solid #e2e8f0}.pill{background:#e0f2fe;padding:4px 11px;border-radius:99px;font-weight:900}
-.modal{position:fixed;inset:0;background:#02101fd9;display:grid;place-items:center;z-index:50;padding:18px}.modal .card{width:100%}
-footer{color:#dbeafe;text-align:center;padding:28px}footer img{width:90px;border-radius:18px}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.hero h1{font-size:42px}#app{grid-template-columns:1fr}aside{position:static;height:auto}}
-</style><style>.drop{border:3px dashed #0a7d96;border-radius:30px;padding:52px 24px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#fff7dd);cursor:pointer;transition:.2s}.drop:hover,.drop.over{border-color:#d4af37;transform:scale(1.01);box-shadow:0 30px 70px #0a7d9644}.drop .big{font-size:74px}.drop h3{font-size:30px;color:#04263f;margin:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{padding:10px 18px;border-radius:99px;border:2px solid #0a7d96;background:#fff;font-weight:900;cursor:pointer}.tab.on{background:linear-gradient(135deg,#04263f,#0a7d96);color:#fff;border-color:#d4af37}.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.toolbar label{font-weight:900;color:#04263f}.num{text-align:left;direction:ltr;font-weight:800;color:#065f46}td.neg{color:#b91c1c}.tot td{background:#04263f!important;color:#f6d365;font-weight:900}.bar{height:26px;border-radius:99px;background:linear-gradient(90deg,#0a7d96,#14b8a6,#e9c767)}</style></head><body>
+*{box-sizing:border-box;font-family:Cairo,sans-serif}body{margin:0;background:#eef3f8;color:#062544}:root{--navy:#062544;--teal:#0b8a9c;--gold:#f5b921}
+button{cursor:pointer;border:0;font-weight:800}input,select{width:100%;padding:13px 42px 13px 14px;border:1px solid #d7e0ea;border-radius:12px;font-size:15px;background:#fff}
+.field{position:relative;margin:12px 0}.field span{position:absolute;right:13px;top:12px}.field .eye{position:absolute;left:10px;right:auto;background:none}
+.btn{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:14px 22px;border-radius:13px;width:100%;font-size:17px}.gold{background:linear-gradient(135deg,#ffd34d,var(--gold));color:#062544;padding:12px 20px;border-radius:12px}
+.gate{position:fixed;inset:0;background:rgba(6,37,68,.75);display:flex;align-items:center;justify-content:center;z-index:99}.gate .box{background:#fff;padding:35px;border-radius:24px;text-align:center;width:min(430px,92vw);box-shadow:0 25px 60px #0005}.gate img{width:150px}
+.login{display:none;min-height:100vh;grid-template-columns:1fr 1fr}.formSide{background:#fff;padding:45px;display:flex;flex-direction:column;justify-content:center}.visual{background:linear-gradient(160deg,#062544,#0b5a78);color:#fff;padding:35px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.logoBox{background:#fff;border-radius:22px;padding:14px;display:inline-block}.logoBox img{width:190px;display:block}.visual .hero{width:100%;max-height:380px;object-fit:cover;border-radius:20px}
+.feats{display:flex;gap:25px;justify-content:center}.feats div{font-size:28px}.feats b{display:block;font-size:15px}
+.divider{display:flex;align-items:center;gap:12px;color:#888;margin:18px 0}.divider:before,.divider:after{content:"";flex:1;height:1px;background:#ddd}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;right:0;top:0;bottom:0;width:260px;background:linear-gradient(180deg,#041a33,#062544);color:#fff;padding:20px 16px;overflow:auto}
+.sidebar .logoBox{width:100%;text-align:center}.sidebar .logoBox img{width:170px;margin:auto}.menu button{display:flex;gap:10px;width:100%;background:transparent;color:#fff;padding:14px 16px;border-radius:14px;margin:6px 0;text-align:right;font-size:16px}
+.menu button.active{background:linear-gradient(135deg,#ffd34d,var(--gold));color:#062544}.wa{margin-top:25px;border:1px solid #ffffff44;border-radius:16px;padding:16px;text-align:center}.wa a{color:#25d366;font-weight:900;text-decoration:none}
+.main{margin-right:260px;padding:20px}.topbar{background:#fff;border-radius:18px;padding:14px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 5px 20px #06254414}.search{flex:1;max-width:420px}.search input{border-radius:30px;background:#f4f7fb}
+.bell{position:relative;font-size:24px}.bell i{position:absolute;top:-5px;left:-5px;background:red;color:#fff;border-radius:50%;font-size:11px;padding:2px 6px;font-style:normal}.avatar{width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}.stat{border-radius:20px;padding:22px;display:flex;justify-content:space-between;align-items:center}.stat .ic{font-size:46px}.stat b{font-size:32px;display:block}
+.blue{background:#e3f0ff}.green{background:#e2f7e8}.cream{background:#fff3d6}.lav{background:#ece7ff}.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 5px 20px #06254412;margin:16px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:16px}.promo{background:linear-gradient(135deg,#062544,#0b8a9c);color:#fff;border-radius:20px;padding:24px}.promo img{width:110px;background:#fff;border-radius:14px;padding:6px}
+.page{display:none}.page.show{display:block}.drop{border:3px dashed var(--teal);border-radius:24px;padding:55px;text-align:center;background:#f2fbff;font-size:20px}.drop.over{background:#dff6fa}
+table{width:100%;border-collapse:collapse;background:#fff}th{background:var(--navy);color:#fff;padding:12px;border-bottom:4px solid var(--gold)}td{padding:10px;border-bottom:1px solid #e5ebf2;text-align:center}.neg{color:red;font-weight:800}tr.total td{background:var(--navy);color:var(--gold);font-weight:900}
+.tabs button,.actions button{padding:8px 13px;border-radius:10px;margin:3px;background:#e8eff6}.tabs button.active{background:var(--gold)}.badge{padding:4px 10px;border-radius:20px;background:#e2f7e8;font-weight:800}
+.reports{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.rep{background:#fff;border-radius:20px;padding:24px;text-align:center}.locked{opacity:.65}.banner{width:100%;height:260px;object-fit:cover;border-radius:22px}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.price .card{text-align:center}.price img{width:120px}.price b{font-size:38px;color:var(--teal)}
+.barRow{display:flex;align-items:center;gap:10px;margin:8px 0}.bar{height:24px;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:8px;min-width:4px}
+.warn{background:#fff3d6;border:1px solid var(--gold);padding:16px;border-radius:16px;font-weight:800}
+@media(max-width:900px){.login{grid-template-columns:1fr}.visual{order:-1}.sidebar{position:static;width:100%}.main{margin:0}.grid,.cols,.reports,.price{grid-template-columns:1fr}.topbar{flex-wrap:wrap}}
+</style></head><body>
+<div class="gate" id="gate"><div class="box"><div class="logoBox"><img src="logo.jpg"></div><h2>هل أنت مشترك؟</h2><button class="btn" onclick="showAuth('login')">نعم — دخول</button><p></p><button class="gold" style="width:100%" onclick="showAuth('register')">لا — تسجيل</button></div></div>
 
-<section id="landing" class="wrap">
-<nav><div class="brand"><img src="logo.jpg"><div><b>ترتيبك Tarteebk</b><span>سهلناها لك في ترتيبك</span></div></div><button class="btn" onclick="gate()">دخول النظام</button></nav>
-<div class="hero"><div><span class="kicker">منصة المحاسبين والمناديب ومديري المبيعات</span>
-<h1>شيت الإكسل بتاعك<br>يبقى <span>داشبورد وتقارير عملاقة</span></h1>
-<p>ارفع ملفك وخد تحليل فوري، بايفوت تيبل، ملف لكل عميل ومندوب، وتقرير مدير احترافي جاهز للإدارة. من غير لف ودوران في الشيتات.</p>
-<div class="badges"><span class="badge">📊 داشبورد فوري</span><span class="badge">🧾 تقرير مدير</span><span class="badge">👥 عميل ومندوب</span><span class="badge">🔐 حساب خاص</span></div>
-<button class="btn" style="font-size:20px;padding:18px 34px" onclick="gate()">ابدأ دلوقتي 🚀</button></div>
-<div class="logoCard"><img src="logo.jpg" alt="Tarteebk ترتيبك"></div></div>
+<section class="login" id="auth">
+<div class="formSide">
+<div id="loginBox"><h1>مرحباً بك في ترتيبك</h1><p>سجل دخولك للوصول إلى حسابك</p>
+<form autocomplete="off" onsubmit="doLogin(event)">
+<div class="field"><span>👤</span><input id="lu" placeholder="اسم المستخدم" autocomplete="off" value=""></div>
+<div class="field"><span>🔒</span><input id="lp" type="password" placeholder="كلمة المرور" autocomplete="new-password" value=""><button type="button" class="eye" onclick="toggleEye('lp')">👁️</button></div>
+<button class="btn">دخول ➜</button></form>
+<div class="divider">أو</div><p style="text-align:center">ليس لديك حساب؟ <a href="#" onclick="showAuth('register');return false">سجل الآن</a></p></div>
 
-<div class="grid">
-<div class="feat"><div class="ic">📊</div><h3>تحليل إكسل فوري</h3><p>صفوف وأعمدة وإجماليات وأعلى قيم، وبايفوت تيبل تلقائي من ملفك.</p></div>
-<div class="feat"><div class="ic">🧾</div><h3>تقرير المدير</h3><p>تقرير احترافي بجداول منظمة ولوجو ترتيبك، جاهز يتبعت للإدارة.</p></div>
-<div class="feat"><div class="ic">👥</div><h3>ملف عميل ومندوب</h3><p>كل عميل وكل مندوب له ملخصه وحركته وإجمالياته في مكان واحد.</p></div>
-<div class="feat"><div class="ic">🏆</div><h3>ترتيب وتصنيفات</h3><p>الأعلى مبيعا والأعلى تحصيلا وترتيب المناديب والعملاء بضغطة واحدة.</p></div>
-</div>
-<h2 style="color:#fff;text-align:center;font-size:38px;margin:44px 0 18px">الباقات</h2>
-<div class="grid">
-<div class="feat price"><h3>الأساسية</h3><b>30</b> جنيه / شهر<p>تقريرين تختارهم بنفسك</p><button class="btn blue" onclick="gate()">اشترك</button></div>
-<div class="feat price hot"><h3>الاحترافية ⭐</h3><b>50</b> جنيه / شهر<p>كل التقارير والأدوات مفتوحة</p><button class="btn" onclick="gate()">اشترك</button></div>
-<div class="feat price"><h3>السنوية</h3><b>300</b> جنيه / سنة<p>كل التقارير لمدة سنة كاملة</p><button class="btn blue" onclick="gate()">اشترك</button></div>
-</div>
-<footer><img src="logo.jpg"><br>ترتيبك Tarteebk — سهلناها لك في ترتيبك</footer>
+<div id="regBox" style="display:none"><h1>إنشاء حساب جديد</h1>
+<form autocomplete="off" onsubmit="doRegister(event)">
+<div class="field"><span>👤</span><input id="rn" placeholder="الاسم الكامل" required></div>
+<div class="field"><span>🆔</span><input id="ru" placeholder="اسم المستخدم" required></div>
+<div class="field"><span>📱</span><input id="rm" placeholder="رقم الموبايل" required></div>
+<div class="field"><span>🔒</span><input id="rp" type="password" placeholder="كلمة المرور" autocomplete="new-password" required><button type="button" class="eye" onclick="toggleEye('rp')">👁️</button></div>
+<div class="field"><span>🔐</span><input id="rc" type="password" placeholder="تأكيد كلمة المرور" autocomplete="new-password" required><button type="button" class="eye" onclick="toggleEye('rc')">👁️</button></div>
+<div class="field"><span>💳</span><select id="rplan"><option value="30">باقة 30 جنيه</option><option value="50">باقة 50 جنيه</option><option value="300">باقة 300 جنيه — سنوية</option></select></div>
+<button class="btn">تسجيل</button></form>
+<div class="divider">أو</div><p style="text-align:center">لديك حساب؟ <a href="#" onclick="showAuth('login');return false">دخول</a></p></div>
+<p id="authMsg" style="color:red;font-weight:800;text-align:center"></p></div>
+
+<div class="visual"><div class="logoBox"><img src="logo.jpg"></div><h2>أرشفة وتنظيم .. بكل سهولة</h2><img class="hero" src="hero.jpg">
+<div class="feats"><div>🛡️<b>أمان عالي</b></div><div>⚡<b>بحث سريع</b></div><div>☁️<b>رفع وتخزين</b></div></div></div>
 </section>
 
-<div id="gateModal" class="modal hidden"><div class="card" style="text-align:center"><img class="logo" src="logo.jpg"><h2>هل أنت مشترك؟</h2>
-<button class="btn blue" style="width:100%;margin:8px 0" onclick="showAuth('login')">أيوه، أنا مشترك — دخول</button>
-<button class="btn" style="width:100%;margin:8px 0" onclick="showAuth('reg')">لأ، عايز أشترك</button>
-<button class="btn light" style="width:100%" onclick="closeGate()">رجوع</button></div></div>
+<section class="app" id="app">
+<aside class="sidebar"><div class="logoBox"><img src="logo.jpg"></div><h3 id="sideName"></h3><nav class="menu" id="menu"></nav>
+<div class="wa">دعم فني عبر<br><a href="https://wa.me/" target="_blank">💬 WhatsApp</a></div></aside>
+<div class="main">
+<header class="topbar"><div class="search"><input placeholder="ابحث في أرشيفك ... 🔍"></div><span id="date"></span><span class="bell">🔔<i>3</i></span><div><small>أهلاً بك</small><br><b id="topName"></b></div><div class="avatar">👤</div></header>
 
-<section id="auth" class="wrap hidden"><div class="card"><img class="logo" src="logo.jpg">
-<div id="loginBox"><h2 style="text-align:center">تسجيل الدخول</h2><input id="lu" placeholder="اليوزر نيم" autocomplete="off">
-<div style="position:relative"><input id="lp" type="password" placeholder="الباسورد" autocomplete="off"><button class="eye" onclick="eye('lp',this)">👁️</button></div>
-<button class="btn blue" style="width:100%" onclick="login()">دخول</button></div>
-<div id="regBox" class="hidden"><h2 style="text-align:center">تسجيل مشترك جديد</h2><input id="rn" placeholder="الاسم بالكامل"><input id="ru" placeholder="اليوزر نيم"><input id="rm" placeholder="رقم الموبايل">
-<div style="position:relative"><input id="rp" type="password" placeholder="الباسورد"><button class="eye" onclick="eye('rp',this)">👁️</button></div>
-<div style="position:relative"><input id="rc" type="password" placeholder="تأكيد الباسورد"><button class="eye" onclick="eye('rc',this)">👁️</button></div>
-<select id="rplan"><option value="30">30 جنيه شهريا: تقريرين أختارهم</option><option value="50" selected>50 جنيه شهريا: كل التقارير</option><option value="300">300 جنيه سنويا: كل التقارير</option></select>
-<button class="btn" style="width:100%" onclick="register()">إنشاء الحساب</button></div>
-<p id="msg" class="msg"></p><button class="btn light" style="width:100%" onclick="backHome()">رجوع للرئيسية</button></div></section>
+<div class="page show" id="p-dash"><div class="grid" id="dashStats"></div><div id="dashExtra"></div>
+<div class="cols"><div class="card"><h3>أحدث النشاطات</h3><p>📄 تم رفع ملف إكسل جديد<br><small>منذ 10 دقائق</small></p><p>✅ تم تحديث بيانات الحساب<br><small>منذ ساعة</small></p><p>📊 تم إصدار تقرير شهري<br><small>منذ 3 ساعات</small></p></div>
+<div class="card"><h3>إحصائيات سريعة</h3><svg viewBox="0 0 300 160" width="100%"><polyline points="10,130 70,90 130,105 190,45 250,60 290,35" fill="none" stroke="#0b8a9c" stroke-width="4"/><circle cx="190" cy="45" r="6" fill="#f5b921"/><text x="160" y="30" font-weight="bold">127 عقد</text><text x="10" y="155">أكتوبر</text><text x="130" y="155">نوفمبر</text><text x="240" y="155">ديسمبر</text></svg></div>
+<div class="promo"><img src="logo.jpg"><h2>👑 ترتيبك .. شريكك في النجاح</h2><p>نظام احترافي لتنظيم وأرشفة عقودك ومستنداتك بكل سهولة وأمان</p><button class="gold" onclick="go('packages')">ترقية الباقة الآن ←</button></div></div></div>
 
-<section id="app" class="hidden"><aside><img src="logo.jpg"><h3 id="who" style="text-align:center"></h3>
-<button class="sidebtn on" onclick="page('dash',this)">🏠 الداشبورد</button>
-<button class="sidebtn" onclick="page('excel',this)">📊 تحليل الإكسل والبايفوت</button>
-<button class="sidebtn" onclick="page('reports',this)">🧾 التقارير</button>
-<button class="sidebtn" id="priceBtn" onclick="page('pricing',this)">💳 الأسعار والاشتراكات</button>
-<button class="sidebtn" id="acctBtn" onclick="page('account',this)">👤 حسابي والاشتراك</button>
-<button class="sidebtn hidden" id="adminBtn" onclick="page('admin',this)">👑 إدارة النظام والمشتركين</button>
-<button class="sidebtn" onclick="logout()">🚪 تسجيل الخروج</button></aside>
-<main id="main"></main></section>
+<div class="page" id="p-excel"><h2>تحليل الإكسل والبايفوت</h2>
+<div class="drop" id="drop">📊<br><b>اسحب ملف الإكسل هنا أو اضغط للاختيار</b><br><small>xlsx / xls / csv</small><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
+<div id="excelTools" style="display:none"><div class="tabs" id="sheetTabs"></div>
+<div class="card"><input id="q" placeholder="🔍 بحث وفلترة..." oninput="renderData()" style="padding-right:14px">
+<p>صفوف البايفوت <select id="rowCol" onchange="renderPivot()"></select> عمود القيمة <select id="valCol" onchange="renderPivot()"></select></p>
+<button class="gold" onclick="exportExcel()">تصدير Excel منسق</button> <button class="gold" onclick="printReport()">طباعة / PDF</button></div>
+<div class="grid" id="kpis"></div><div class="card"><h3>أعلى 8 قيم</h3><div id="chart"></div></div>
+<div class="card" style="overflow:auto"><h3>جدول البايفوت</h3><div id="pivot"></div></div>
+<div class="card" style="overflow:auto"><h3>البيانات</h3><div id="dataTable"></div></div></div></div>
+
+<div class="page" id="p-reports"><img class="banner" src="reports.jpg"><h2>التقارير</h2><button class="gold" onclick="printReport()">🖨️ طباعة</button> <button class="gold" onclick="exportExcel()">تصدير</button><div class="reports" id="reportCards" style="margin-top:16px"></div></div>
+
+<div class="page" id="p-packages"><h2>الأسعار والاشتراكات</h2><div class="price" id="priceCards"></div></div>
+<div class="page" id="p-account"><h2>حسابي واشتراكي</h2><div class="card" id="accountBox"></div></div>
+<div class="page" id="p-admin"><h2>إدارة النظام والمشتركين</h2><div class="grid" id="adminStats"></div><div class="tabs" id="adminTabs"></div><div class="card" style="overflow:auto"><div id="adminTable"></div></div></div>
+</div></section>
 
 <script>
-let me=null,rows=[],headers=[],allUsers=[],filter='all';const $=id=>document.getElementById(id);
-const st={under_settlement:'تحت التسوية',active:'نشط',suspended:'معلق',stopped:'موقوف',rejected:'مرفوض',expired:'منتهي'};
-function gate(){$('gateModal').classList.remove('hidden')}function closeGate(){$('gateModal').classList.add('hidden')}
-function showAuth(t){closeGate();$('landing').classList.add('hidden');$('auth').classList.remove('hidden');$('loginBox').classList.toggle('hidden',t!=='login');$('regBox').classList.toggle('hidden',t!=='reg');$('lu').value='';$('lp').value=''}
-function backHome(){$('auth').classList.add('hidden');$('landing').classList.remove('hidden')}
-function eye(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁️':'🙈'}
-const msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'')};
-async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){throw new Error('السيرفر مش متصل بقاعدة البيانات')}if(!r.ok)throw new Error(d.error||'حصل خطأ');return d}
-async function register(){try{const d=await api('/api/register',{method:'POST',body:JSON.stringify({name:$('rn').value,username:$('ru').value,mobile:$('rm').value,password:$('rp').value,confirm:$('rc').value,plan:$('rplan').value})});msg(d.message,1);showAuth('login')}catch(e){msg(e.message)}}
-async function login(){try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});me=d.user;enter()}catch(e){msg(e.message)}}
-async function logout(){if(!confirm('متأكد إنك عايز تسجل خروج؟'))return;await api('/api/logout',{method:'POST'});location.reload()}
-function head(t,s){return `<div class="pagehead"><img src="logo.jpg"><div><h2>${t}</h2><div>${s||'ترتيبك Tarteebk — سهلناها لك في ترتيبك'}</div></div></div>`}
-function enter(){$('auth').classList.add('hidden');$('landing').classList.add('hidden');$('app').classList.remove('hidden');
-$('who').textContent='أهلا بيك يا '+me.name;const adm=me.role==='super_admin';
-$('adminBtn').classList.toggle('hidden',!adm);$('priceBtn').classList.toggle('hidden',!adm);$('acctBtn').classList.toggle('hidden',!adm);page('dash')}
-function page(p,btn){document.querySelectorAll('.sidebtn').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');
-if(p==='dash')$('main').innerHTML=head('الداشبورد','أهلا بيك يا '+me.name)+`<div class="grid">
-<div class="stat">حالة الحساب<br><b>${st[me.status]||me.status}</b></div><div class="stat">الباقة<br><b>${me.plan} جنيه</b></div>
-<div class="stat">الوقت المتبقي<br><b>${me.remaining_days??'—'} يوم</b></div><div class="stat">الصلاحية<br><b>${me.role==='super_admin'?'سوبر أدمن':'مشترك'}</b></div></div>
-<div class="panel"><h3>ابدأ من هنا</h3><p>ارفع شيت الإكسل من صفحة تحليل الإكسل، وبعدها افتح التقارير.</p><button class="btn blue" onclick="page('excel')">📊 تحليل الإكسل</button></div>`;
-if(p==='excel'){$('main').innerHTML=head('استوديو تحليل الإكسل','اسحب ملفك وسيب الباقي على ترتيبك')+`<div class="drop" id="drop" onclick="document.getElementById('fx').click()"><div class="big">📗</div><h3>اسحب ملف الإكسل وسيبه هنا</h3><p>أو دوس هنا واختار الملف — xlsx / xls / csv — وهيتقرأ فورا بكل شيتاته</p><input type="file" id="fx" accept=".xlsx,.xls,.csv" class="hidden" onchange="loadFile(event)"></div><div id="sheet">${rows.length?sheetHtml():''}</div>`;
-const d=$('drop');['dragover','dragenter'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
-['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
-d.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)})}
-if(p==='reports'){const all=me.plan!=='30'||me.role==='super_admin';const reps=['تقرير المدير','ملف العميل','ملف المندوب','بايفوت تيبل','ترتيب المناديب','ترتيب العملاء'];
-$('main').innerHTML=head('التقارير')+'<div class="grid">'+reps.map((r,i)=>`<div class="feat"><div class="ic">${all||i<2?'🧾':'🔒'}</div><h3>${r}</h3><p>${all||i<2?'متاح في باقتك':'مقفل، رقّي باقتك عشان يفتح'}</p><button class="btn ${all||i<2?'blue':'light'}" onclick="${all||i<2?"page('excel')":"alert('التقرير ده مش في باقتك، رقّي لـ 50 أو 300 عشان يفتح')"}">${all||i<2?'افتح':'مقفل 🔒'}</button></div>`).join('')+'</div>'}
-if(p==='pricing')$('main').innerHTML=head('الأسعار والاشتراكات')+`<div class="grid">
-<div class="feat price"><h3>الأساسية</h3><b>30</b> جنيه / شهر<p>تقريرين يختارهم المشترك</p></div>
-<div class="feat price hot"><h3>الاحترافية ⭐</h3><b>50</b> جنيه / شهر<p>كل التقارير</p></div>
-<div class="feat price"><h3>السنوية</h3><b>300</b> جنيه / سنة<p>كل التقارير سنة كاملة</p></div></div>
-<div class="panel"><h3>الدفع إنستاباي</h3><p>01203488137 أو <a href="https://ipn.eg/S/michealmofeed/instapay/73dX8i" target="_blank">رابط إنستاباي</a></p>
-<input id="receipt" placeholder="رقم مرجع التحويل أو بيانات الإيصال"><button class="btn" onclick="sendReceipt()">إرسال الإيصال للمراجعة</button></div>`;
-if(p==='account')$('main').innerHTML=head('حسابي والاشتراك')+`<div class="panel"><p><b>الاسم:</b> ${me.name}</p><p><b>اليوزر نيم:</b> ${me.username}</p><p><b>الحالة:</b> ${st[me.status]}</p><p><b>الباقة:</b> ${me.plan} جنيه</p><p><b>المتبقي:</b> ${me.remaining_days??'—'} يوم</p></div>`;
-if(p==='admin'){$('main').innerHTML=head('إدارة النظام والمشتركين','للسوبر أدمن فقط')+'<div class="panel" id="adminBox">جاري التحميل...</div>';loadAdmin()}}
-async function sendReceipt(){await api('/api/receipt',{method:'POST',body:JSON.stringify({receipt_ref:$('receipt').value})});alert('اتسجل الإيصال وحسابك تحت التسوية لحد موافقة الإدارة')}
-let wbSheets={},sheetName='',fileName='',pvRow=0,pvVal=-1,query='';
-async function loadFile(e){readFile(e.target.files[0])}
-async function readFile(f){if(!f)return;fileName=f.name;const wb=XLSX.read(await f.arrayBuffer());wbSheets={};wb.SheetNames.forEach(n=>{wbSheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})});setSheet(wb.SheetNames[0])}
-function setSheet(n){sheetName=n;const a=wbSheets[n]||[];headers=(a[0]||[]).map((x,i)=>x||('عمود '+(i+1)));rows=a.slice(1).filter(r=>r.some(c=>c!==''));pvRow=0;pvVal=-1;query='';refresh()}
-function fmt(v){return typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):(v??'')}
-function refresh(){const el=$('sheet');if(el){el.innerHTML=sheetHtml();const q=$('q');if(q)q.addEventListener('input',function(){query=this.value;const v=this.value;refresh();const nq=$('q');nq.focus();nq.setSelectionRange(v.length,v.length)})}}
-function sheetHtml(){const numIdx=headers.map((h,i)=>rows.filter(r=>typeof r[i]==='number').length>rows.length/3?i:-1).filter(i=>i>=0);
-if(pvVal<0&&numIdx.length)pvVal=numIdx[numIdx.length-1];
-const view=rows.filter(r=>!query||r.join(' ').toLowerCase().includes(query.toLowerCase()));
-const totals=numIdx.map(i=>view.reduce((s,r)=>s+(+r[i]||0),0));let pivot='',bars='';
-if(pvVal>=0){const m={};view.forEach(r=>{const k=r[pvRow]||'—';m[k]=(m[k]||0)+(+r[pvVal]||0)});const ent=Object.entries(m).sort((a,b)=>b[1]-a[1]);
-bars='<h3>📈 أعلى 8 في الرسم البياني</h3>'+ent.slice(0,8).map(([a,b],i,arr)=>`<div style="margin:10px 0"><b>${a}</b> — ${fmt(b)}<div class="bar" style="width:${Math.max(4,Math.abs(b)/Math.abs(arr[0][1])*100)}%"></div></div>`).join('');
-pivot=`<h3>🧮 بايفوت تيبل: ${headers[pvRow]} × ${headers[pvVal]}</h3><table><tr><th>${headers[pvRow]}</th><th>الإجمالي</th><th>النسبة</th></tr>`+ent.slice(0,50).map(([a,b])=>`<tr><td>${a}</td><td class="num ${b<0?'neg':''}">${fmt(b)}</td><td>${totals[numIdx.indexOf(pvVal)]?(b/totals[numIdx.indexOf(pvVal)]*100).toFixed(1):0}%</td></tr>`).join('')+'</table>'}
-return `<div class="panel"><h3>📄 ${fileName}</h3><div class="tabs">${Object.keys(wbSheets).map(n=>`<button class="tab ${n===sheetName?'on':''}" onclick="setSheet(this.textContent)">${n}</button>`).join('')}</div>
-<div class="toolbar"><div><label>🔎 بحث في الجدول</label><input id="q" value="${query}" placeholder="اسم عميل أو مندوب"></div>
-<div><label>بايفوت: الصفوف</label><select onchange="pvRow=+this.value;refresh()">${headers.map((h,i)=>`<option value="${i}" ${i===pvRow?'selected':''}>${h}</option>`).join('')}</select></div>
-<div><label>بايفوت: القيم</label><select onchange="pvVal=+this.value;refresh()">${numIdx.map(i=>`<option value="${i}" ${i===pvVal?'selected':''}>${headers[i]}</option>`).join('')}</select></div>
-<div><button class="btn" style="width:100%" onclick="exportExcel()">📗 تصدير إكسل منسق باللوجو</button></div>
-<div><button class="btn blue" style="width:100%" onclick="printReport()">🖨️ تقرير PDF باللوجو</button></div></div></div>
-<div class="grid" style="margin-top:18px"><div class="stat">الصفوف<br><b>${view.length}</b></div><div class="stat">الأعمدة<br><b>${headers.length}</b></div>${numIdx.slice(0,3).map((i,j)=>`<div class="stat">${headers[i]}<br><b>${fmt(totals[j])}</b></div>`).join('')}</div>
-<div class="panel">${bars}${pivot}</div>
-<div class="panel"><h3>📋 البيانات (${Math.min(view.length,100)} من ${view.length})</h3><table><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr>
-${view.slice(0,100).map(r=>`<tr>${headers.map((_,i)=>`<td class="${typeof r[i]==='number'?'num':''} ${r[i]<0?'neg':''}">${fmt(r[i])}</td>`).join('')}</tr>`).join('')}
-<tr class="tot"><td>الإجمالي</td>${headers.slice(1).map((_,i)=>`<td class="num">${numIdx.includes(i+1)?fmt(totals[numIdx.indexOf(i+1)]):''}</td>`).join('')}</tr></table></div>`}
-function printReport(){const w=window.open('','_blank');w.document.write(`<html dir=rtl><head><title>تقرير ترتيبك</title><style>body{font-family:Tahoma;padding:30px}table{width:100%;border-collapse:collapse}th{background:#04263f;color:#f6d365;padding:10px}td{border-bottom:1px solid #dbeafe;padding:9px}h1{color:#04263f}.bar{height:20px;background:linear-gradient(90deg,#0a7d96,#e9c767);border-radius:99px}.toolbar,.tabs{display:none}</style><style>.drop{border:3px dashed #0a7d96;border-radius:30px;padding:52px 24px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#fff7dd);cursor:pointer;transition:.2s}.drop:hover,.drop.over{border-color:#d4af37;transform:scale(1.01);box-shadow:0 30px 70px #0a7d9644}.drop .big{font-size:74px}.drop h3{font-size:30px;color:#04263f;margin:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{padding:10px 18px;border-radius:99px;border:2px solid #0a7d96;background:#fff;font-weight:900;cursor:pointer}.tab.on{background:linear-gradient(135deg,#04263f,#0a7d96);color:#fff;border-color:#d4af37}.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.toolbar label{font-weight:900;color:#04263f}.num{text-align:left;direction:ltr;font-weight:800;color:#065f46}td.neg{color:#b91c1c}.tot td{background:#04263f!important;color:#f6d365;font-weight:900}.bar{height:26px;border-radius:99px;background:linear-gradient(90deg,#0a7d96,#14b8a6,#e9c767)}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #d4af37;padding-bottom:14px"><div><h1>ترتيبك Tarteebk</h1><p>سهلناها لك في ترتيبك — تقرير احترافي</p><p>${fileName} | ${new Date().toLocaleString('ar-EG')}</p></div><img src="${location.origin}/logo.jpg" width="150"></div>${rows.length?sheetHtml():'<p>ارفع شيت إكسل الأول.</p>'}<p style="text-align:center;color:#64748b">Tarteebk © ترتيبك</p></body></html>`);w.document.close();setTimeout(()=>w.print(),700)}
-async function exportExcel(){if(!rows.length)return alert('ارفع شيت إكسل الأول');
-const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Tarteebk',{views:[{rightToLeft:true,showGridLines:false}]});
-const W=Math.max(headers.length,4);ws.mergeCells(1,1,1,W);const t=ws.getCell(1,1);t.value='ترتيبك Tarteebk — سهلناها لك في ترتيبك';t.font={size:20,bold:true,color:{argb:'FF04263F'}};t.alignment={horizontal:'center',vertical:'middle'};
-ws.mergeCells(2,1,2,W);const s=ws.getCell(2,1);s.value=fileName+' | '+sheetName+' | '+new Date().toLocaleString('ar-EG');s.alignment={horizontal:'center'};s.font={color:{argb:'FFB8860B'},bold:true};
-try{const buf=await (await fetch('logo.jpg')).arrayBuffer();const img=wb.addImage({buffer:buf,extension:'jpeg'});ws.addImage(img,{tl:{col:0,row:0},ext:{width:90,height:90}})}catch(e){}
-ws.getRow(1).height=55;ws.getRow(2).height=24;
-const hr=ws.addRow(headers);hr.height=30;hr.eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF04263F'}};c.font={bold:true,color:{argb:'FFF6D365'},size:13};c.alignment={horizontal:'center',vertical:'middle'};c.border={bottom:{style:'medium',color:{argb:'FFD4AF37'}}}});
-rows.forEach((r,i)=>{const row=ws.addRow(headers.map((_,j)=>r[j]??''));row.eachCell(c=>{c.border={bottom:{style:'thin',color:{argb:'FFDCE9F2'}}};if(i%2)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F7FB'}};if(typeof c.value==='number')c.numFmt='#,##0.00'})});
-ws.columns=headers.map(()=>({width:20}));ws.autoFilter={from:{row:3,column:1},to:{row:3,column:headers.length}};
-const out=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='Tarteebk-Report.xlsx';a.click()}
-async function loadAdmin(){allUsers=(await api('/api/admin/users')).users;const logs=(await api('/api/admin/logs')).logs;
-const tabs=['all',...Object.keys(st)].map(k=>`<button class="btn small ${filter===k?'':'light'}" onclick="filter='${k}';loadAdmin()">${k==='all'?'الكل':st[k]} (${k==='all'?allUsers.length:allUsers.filter(u=>u.status===k).length})</button>`).join('');
-const list=allUsers.filter(u=>filter==='all'||u.status===filter);
-$('adminBox').innerHTML=tabs+'<table><tr><th>الاسم</th><th>اليوزر نيم</th><th>الموبايل</th><th>الباقة</th><th>الحالة</th><th>المتبقي</th><th>الإيصال</th><th>إجراءات</th></tr>'+
-list.map(u=>`<tr><td>${u.name}</td><td>${u.username}</td><td>${u.mobile||''}</td><td>${u.plan}</td><td><span class="pill">${st[u.status]}</span></td><td>${u.remaining_days??'—'} يوم</td><td>${u.receipt_ref||''}</td><td>
-<button class="btn small green" onclick="act(${u.id},'approve')">موافقة وتشغيل</button><button class="btn small amber" onclick="act(${u.id},'suspend')">تعليق</button><button class="btn small red" onclick="act(${u.id},'stop')">إيقاف</button><button class="btn small blue" onclick="act(${u.id},'extend')">تمديد 30 يوم</button><button class="btn small red" onclick="act(${u.id},'reject')">رفض</button><button class="btn small" onclick="resetPw(${u.id})">إعادة تعيين باسورد</button></td></tr>`).join('')+'</table><h3>سجل العمليات</h3>'+logs.map(l=>`<div>${l.created_at} — ${l.actor} — ${l.action} — ${l.target}</div>`).join('')}
-async function act(id,a){await api(`/api/admin/users/${id}/${a}`,{method:'POST',body:JSON.stringify({days:30})});loadAdmin()}
-async function resetPw(id){const p=prompt('اكتب الباسورد الجديد للمشترك');if(p){await api(`/api/admin/users/${id}/reset-password`,{method:'POST',body:JSON.stringify({password:p})});alert('اتغير الباسورد')}}
+let user=null,users=[],adminFilter='all',wb=null,headers=[],rows=[],filtered=[],pivotData=[];
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const statusAr={active:'نشط',under_settlement:'قيد التسوية',suspended:'معلق',stopped:'موقوف',rejected:'مرفوض',expired:'منتهي'};
+async function api(url,opt={}){let r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.message||'حدث خطأ');return d}
+function toggleEye(id){let e=$(id);e.type=e.type=='password'?'text':'password'}
+function showAuth(m){$('gate').style.display='none';$('auth').style.display='grid';$('loginBox').style.display=m=='login'?'block':'none';$('regBox').style.display=m=='register'?'block':'none';$('lu').value='';$('lp').value=''}
+window.onload=()=>{$('lu').value='';$('lp').value='';$('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+async function doRegister(e){e.preventDefault();try{await api('/api/register',{method:'POST',body:JSON.stringify({name:$('rn').value,username:$('ru').value,mobile:$('rm').value,password:$('rp').value,confirm:$('rc').value,plan:$('rplan').value})});alert('تم التسجيل بنجاح، سجل دخولك الآن');showAuth('login')}catch(x){$('authMsg').textContent=x.message}}
+async function doLogin(e){e.preventDefault();try{let d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});user=d.user;$('lp').value='';enter();alert('مرحباً بك يا '+user.name+' 👋')}catch(x){$('authMsg').textContent=x.message}}
+async function logout(){if(!confirm('تسجيل الخروج؟'))return;await api('/api/logout',{method:'POST'}).catch(()=>{});user=null;$('app').style.display='none';$('gate').style.display='flex';$('lu').value='';$('lp').value=''}
+function enter(){$('auth').style.display='none';$('gate').style.display='none';$('app').style.display='block';$('topName').textContent=user.name;$('sideName').textContent='أهلاً بيك يا '+user.name;buildMenu();renderDash();renderReports();renderPackages();renderAccount();if(user.role=='super_admin')loadAdmin()}
+function buildMenu(){let m=[['dash','🏠 لوحة التحكم'],['excel','📊 تحليل الإكسل والبايفوت'],['reports','📄 التقارير']];
+if(user.role=='super_admin')m.push(['packages','💳 الأسعار والاشتراكات'],['account','👤 حسابي واشتراكي'],['admin','🛠️ إدارة النظام والمشتركين']);
+$('menu').innerHTML=m.map(x=>`<button data-p="${x[0]}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')+`<button onclick="logout()">🚪 تسجيل الخروج</button>`;go('dash')}
+function go(p){if(['packages','account','admin'].includes(p)&&user.role!='super_admin')p='dash';document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));$('p-'+p).classList.add('show');document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.p==p));if(p=='admin')loadAdmin()}
+function renderDash(){let rem=user.remaining_days??'—';
+$('dashStats').innerHTML=[['blue','⏳','الأيام المتبقية',rem+' يوم'],['green','💳','الباقة',(user.plan||'—')+' جنيه'],['cream','✅','حالة الحساب',statusAr[user.status]||user.status],['lav','🎧','الدعم الفني','واتساب']].map(x=>`<div class="stat ${x[0]}"><div><span>${x[2]}</span><b>${esc(x[3])}</b></div><div class="ic">${x[1]}</div></div>`).join('');
+let h='';if(user.role=='subscriber'&&user.status!='active')h+=`<div class="card"><h3>إرسال رقم إيصال الدفع</h3><div class="field"><span>🧾</span><input id="receipt" placeholder="رقم الإيصال" value="${esc(user.receipt_ref||'')}"></div><button class="btn" onclick="sendReceipt()">إرسال الإيصال</button></div>`;
+if(user.remaining_days!=null&&user.remaining_days<=5)h+=`<div class="warn">⚠️ اشتراكك قرب ينتهي، باقي ${user.remaining_days} يوم — جدد الآن</div>`;$('dashExtra').innerHTML=h}
+async function sendReceipt(){try{await api('/api/receipt',{method:'POST',body:JSON.stringify({receipt_ref:$('receipt').value})});alert('تم إرسال الإيصال، قيد التسوية')}catch(x){alert(x.message)}}
+function renderReports(){let names=['تقرير المبيعات','تقرير المشتريات','تقرير المخزون','تقرير العملاء','تقرير المصروفات','التقرير الشامل'];
+$('reportCards').innerHTML=names.map((n,i)=>{let lock=user.plan=='30'&&i>=2;return `<div class="rep ${lock?'locked':''}"><div style="font-size:45px">${lock?'🔒':'📊'}</div><h3>${n}</h3><p>${lock?'محتاج ترقية':'متاح لباقتك'}</p><button class="gold" ${lock?'disabled':''} onclick="printReport()">${lock?'🔒 محتاج ترقية':'فتح التقرير'}</button></div>`}).join('')}
+function renderPackages(){$('priceCards').innerHTML=[['30','شهرية','تقارير أساسية'],['50','شهرية مميزة','كل التقارير'],['300','سنوية','كل المزايا لمدة سنة']].map(x=>`<div class="card"><img src="logo.jpg"><h3>باقة ${x[1]}</h3><b>${x[0]}</b> جنيه<p>${x[2]}</p><button class="gold">اشترك الآن</button></div>`).join('')}
+function renderAccount(){$('accountBox').innerHTML=`<p>الاسم: <b>${esc(user.name)}</b></p><p>اسم المستخدم: ${esc(user.username)}</p><p>الموبايل: ${esc(user.mobile)}</p><p>الصلاحية: ${user.role=='super_admin'?'سوبر أدمن':'مشترك'}</p><p>الباقة: ${esc(user.plan)} جنيه</p><p>الحالة: ${statusAr[user.status]||user.status}</p><p>نهاية الاشتراك: ${esc(user.plan_end||'—')}</p><p>الأيام المتبقية: ${esc(user.remaining_days??'—')}</p>`}
+/* Excel */
+let drop=$('drop');drop.onclick=()=>$('file').click();
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));$('file').onchange=e=>readFile(e.target.files[0]);
+async function readFile(f){if(!f)return;let buf=await f.arrayBuffer();wb=XLSX.read(buf);$('excelTools').style.display='block';
+$('sheetTabs').innerHTML=wb.SheetNames.map((s,i)=>`<button class="${i==0?'active':''}" onclick="loadSheet('${esc(s)}',this)">${esc(s)}</button>`).join('');loadSheet(wb.SheetNames[0])}
+function loadSheet(name,btn){if(btn){document.querySelectorAll('#sheetTabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+let aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});headers=aoa[0]||[];rows=aoa.slice(1);
+$('rowCol').innerHTML=headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
+$('valCol').innerHTML=headers.map((h,i)=>`<option value="${i}" ${i==headers.length-1?'selected':''}>${esc(h)}</option>`).join('');renderData()}
+const num=v=>{let n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n}, fmt=v=>{let n=num(v);return n==null?esc(v):n.toLocaleString('en-US')};
+function renderData(){let q=$('q').value.trim();filtered=rows.filter(r=>!q||r.join(' ').includes(q));
+let totals=headers.map((h,i)=>filtered.reduce((s,r)=>s+(num(r[i])||0),0));
+$('dataTable').innerHTML=`<table><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+filtered.slice(0,500).map(r=>`<tr>${r.map(c=>`<td class="${num(c)<0?'neg':''}">${fmt(c)}</td>`).join('')}</tr>`).join('')+`<tr class="total"><td>الإجمالي</td>${totals.slice(1).map(t=>`<td>${t.toLocaleString()}</td>`).join('')}</tr></table>`;
+let sum=totals.reduce((a,b)=>a+b,0);
+$('kpis').innerHTML=[['blue','📄','عدد الصفوف',filtered.length],['green','🧮','عدد الأعمدة',headers.length],['cream','💰','إجمالي القيم',sum.toLocaleString()],['lav','📈','المتوسط',filtered.length?(sum/filtered.length).toLocaleString(undefined,{maximumFractionDigits:2}):0]].map(x=>`<div class="stat ${x[0]}"><div><span>${x[2]}</span><b>${x[3]}</b></div><div class="ic">${x[1]}</div></div>`).join('');renderPivot()}
+function renderPivot(){let ri=+$('rowCol').value,vi=+$('valCol').value,map={};
+filtered.forEach(r=>{let k=r[ri]||'—';map[k]=(map[k]||0)+(num(r[vi])||0)});pivotData=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+let total=pivotData.reduce((s,x)=>s+x[1],0),max=Math.max(...pivotData.map(x=>Math.abs(x[1])),1);
+$('chart').innerHTML=pivotData.slice(0,8).map(x=>`<div class="barRow"><span style="width:140px">${esc(x[0])}</span><div class="bar" style="width:${Math.abs(x[1])/max*55}%"></div><b>${x[1].toLocaleString()}</b></div>`).join('');
+$('pivot').innerHTML=`<table><tr><th>${esc(headers[ri])}</th><th>${esc(headers[vi])}</th><th>النسبة %</th></tr>`+pivotData.map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]<0?'neg':''}">${x[1].toLocaleString()}</td><td>${total?(x[1]/total*100).toFixed(2):0}%</td></tr>`).join('')+`<tr class="total"><td>الإجمالي</td><td>${total.toLocaleString()}</td><td>100%</td></tr></table>`}
+async function exportExcel(){if(!headers.length)return alert('ارفع ملف إكسل أولاً');
+let book=new ExcelJS.Workbook(),ws=book.addWorksheet('ترتيبك');ws.views=[{rightToLeft:true,showGridLines:false}];
+try{let b=await(await fetch('logo.jpg')).arrayBuffer();let id=book.addImage({buffer:b,extension:'jpeg'});ws.addImage(id,{tl:{col:0,row:0},ext:{width:150,height:150}})}catch(e){}
+ws.getRow(9).values=headers;ws.getRow(9).eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF062544'}};c.font={color:{argb:'FFF5B921'},bold:true,size:13};c.alignment={horizontal:'center'}});
+filtered.forEach((r,i)=>{ws.getRow(10+i).values=r.map(c=>num(c)??c)});
+ws.autoFilter={from:{row:9,column:1},to:{row:9,column:headers.length}};headers.forEach((h,i)=>ws.getColumn(i+1).width=20);
+let buf=await book.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download='tarteebk-report.xlsx';a.click()}
+function printReport(){let w=window.open('','_blank');w.document.write(`<html dir="rtl"><head><title>تقرير ترتيبك</title><style>body{font-family:Cairo,sans-serif}table{width:100%;border-collapse:collapse}th{background:#062544;color:#f5b921;padding:10px}td{border:1px solid #ddd;padding:8px;text-align:center}</style></head><body><div style="text-align:center"><img src="logo.jpg" width="160"><h1>ترتيبك — تقرير</h1><p>${new Date().toLocaleDateString('ar-EG')}</p></div>${$('pivot').innerHTML||''}${$('dataTable').innerHTML||''}<script>print()<\/script></body></html>`);w.document.close()}
+/* Admin */
+async function loadAdmin(){try{let d=await api('/api/admin/users');users=d.users||[];renderAdmin()}catch(x){alert(x.message)}}
+function renderAdmin(){let subs=users.filter(u=>u.role!='super_admin'),act=subs.filter(u=>u.status=='active'),rev=act.reduce((s,u)=>s+(+u.plan||0),0);
+$('adminStats').innerHTML=[['blue','👥','إجمالي المشتركين',subs.length],['green','✅','نشط',act.length],['cream','🧾','قيد التسوية',subs.filter(u=>u.status=='under_settlement').length],['lav','💰','إيراد النشطين',rev+' جنيه']].map(x=>`<div class="stat ${x[0]}"><div><span>${x[2]}</span><b>${x[3]}</b></div><div class="ic">${x[1]}</div></div>`).join('');
+let tabs=['all',...Object.keys(statusAr)];
+$('adminTabs').innerHTML=tabs.map(t=>`<button class="${adminFilter==t?'active':''}" onclick="adminFilter='${t}';renderAdmin()">${t=='all'?'الكل':statusAr[t]} (${t=='all'?subs.length:subs.filter(u=>u.status==t).length})</button>`).join('');
+let list=adminFilter=='all'?subs:subs.filter(u=>u.status==adminFilter);
+$('adminTable').innerHTML=`<table><tr><th>المشترك</th><th>الموبايل</th><th>الباقة</th><th>الحالة</th><th>المتبقي</th><th>الإيصال</th><th>إجراءات</th></tr>`+list.map(u=>`<tr><td><b>${esc(u.name)}</b><br>${esc(u.username)}</td><td>${esc(u.mobile)}</td><td>${esc(u.plan)}</td><td><span class="badge">${statusAr[u.status]||u.status}</span></td><td>${esc(u.remaining_days??'—')}</td><td>${esc(u.receipt_ref||'—')}</td><td class="actions">
+<button onclick="act(${u.id},'approve',{days:${u.plan=='300'?365:30}})">تفعيل</button><button onclick="act(${u.id},'extend',{days:30})">تمديد شهر</button><button onclick="act(${u.id},'suspend')">تعليق</button><button onclick="act(${u.id},'stop')">إيقاف</button><button onclick="act(${u.id},'reject')">رفض</button><button onclick="newPass(${u.id})">باسورد جديد</button><button onclick="delUser(${u.id})">حذف</button></td></tr>`).join('')+'</table>'}
+async function act(id,action,body={}){try{await api(`/api/admin/users/${id}/${action}`,{method:'POST',body:JSON.stringify(body)});loadAdmin()}catch(x){alert(x.message)}}
+function newPass(id){let p=prompt('اكتب الباسورد الجديد');if(p)act(id,'reset-password',{password:p})}
+function delUser(id){if(confirm('حذف المشترك نهائياً؟'))act(id,'delete')}
 </script></body></html>
