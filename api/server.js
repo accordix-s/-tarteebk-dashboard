@@ -45,4 +45,4 @@ app.post('/api/admin/users/:id/:action',auth,admin,async(req,res)=>{const{id,act
  else return res.status(400).json({error:'إجراء غير معروف'});
  await q('insert into activity_log(actor,action,target) values($1,$2,$3)',[req.user.username,action,String(id)]);res.json({ok:true});});
 
-let ready;module.exports=async(req,res)=>{if(!ready)ready=init();await ready;return app(req,res)};
+let ready;module.exports=async(req,res)=>{try{if(!ready)ready=init();await ready;}catch(e){ready=null;console.error(e);return res.status(500).json({error:'مش قادر أوصل لقاعدة البيانات، راجع DATABASE_URL وباسورد Supabase'})}return app(req,res)};

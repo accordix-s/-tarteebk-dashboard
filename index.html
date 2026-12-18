@@ -1,8 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ترتيبك | TARTEEBK</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Tahoma,Arial}body{margin:0;background:linear-gradient(135deg,#071a33,#0b2f5c 55%,#0e7490);color:#0f172a;min-height:100vh}
-.card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px #0006;max-width:460px;margin:6vh auto}
+*{box-sizing:border-box;font-family:Tahoma,Arial}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#155e8a55,transparent),radial-gradient(800px 500px at 0% 110%,#d4af3733,transparent),linear-gradient(135deg,#04101f,#071a33 45%,#0b2f5c 75%,#0e7490);color:#0f172a;min-height:100vh}
+.card{background:linear-gradient(180deg,#ffffff,#f8fafc);border:1px solid #d4af3755;border-radius:28px;padding:34px 32px;box-shadow:0 30px 80px #0009,0 0 0 6px #ffffff10;max-width:480px;margin:5vh auto;position:relative;overflow:hidden}.card:before{content:'';position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#0b2f5c,#0e7490,#d4af37)}
 .logo{font-size:42px;font-weight:900;color:#0b2f5c;text-align:center}.logo span{color:#d4af37}.sub{text-align:center;color:#64748b;margin-bottom:20px}
 input,select{width:100%;padding:14px;margin:7px 0;border:1.5px solid #cbd5e1;border-radius:13px;font-size:16px}
 .btn{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#0b2f5c,#0e7490);color:#fff;font-weight:800;font-size:17px;cursor:pointer;margin-top:10px}
@@ -15,11 +15,11 @@ main{max-width:1250px;margin:auto;padding:24px}.grid{display:grid;grid-template-
 .green{background:linear-gradient(135deg,#047857,#10b981)}.amber{background:linear-gradient(135deg,#b45309,#f59e0b)}.red{background:linear-gradient(135deg,#991b1b,#ef4444)}.gold{background:linear-gradient(135deg,#92400e,#d4af37)}
 .hidden{display:none}.tabs button{width:auto;padding:10px 16px}
 </style></head><body>
-<section id="auth" class="card"><div class="logo">ترتيبك <span>TARTEEBK</span></div><div class="sub">منصة الداشبورد والتقارير للمحاسبين والمناديب</div>
-<div id="loginBox"><h2>تسجيل الدخول</h2><input id="lu" placeholder="اليوزر نيم أو الإيميل" autocomplete="off"><input id="lp" type="password" placeholder="الباسورد" autocomplete="off">
+<section id="auth" class="card"><div style="text-align:center;margin-bottom:6px"><svg width="92" height="92" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2f5c"/><stop offset=".6" stop-color="#0e7490"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="24" fill="url(#g)"/><path d="M28 34h44M50 34v38" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M30 76h40" stroke="#d4af37" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="26" r="5" fill="#d4af37"/></svg></div><div class="logo">ترتيبك <span>TARTEEBK</span></div><div style="text-align:center;color:#b8912f;font-weight:800;letter-spacing:1px">سهلناها لك في ترتيبك</div><div class="sub">منصة الداشبورد والتقارير للمحاسبين والمناديب</div>
+<div id="loginBox"><h2>تسجيل الدخول</h2><input id="lu" placeholder="اليوزر نيم أو الإيميل" autocomplete="off"><div style="position:relative"><input id="lp" type="password" placeholder="الباسورد" autocomplete="off"><button type="button" onclick="eye('lp',this)" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer">👁️</button></div>
 <button class="btn" onclick="login()">دخول</button><button class="btn btn2" onclick="showReg()">مش مشترك؟ سجل حساب جديد</button></div>
 <div id="regBox" class="hidden"><h2>تسجيل مشترك جديد</h2><input id="rn" placeholder="الاسم بالكامل"><input id="ru" placeholder="اليوزر نيم أو الإيميل"><input id="rm" placeholder="رقم الموبايل">
-<input id="rp" type="password" placeholder="الباسورد"><input id="rc" type="password" placeholder="تأكيد الباسورد">
+<div style="position:relative"><input id="rp" type="password" placeholder="الباسورد"><button type="button" onclick="eye('rp',this)" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer">👁️</button></div><div style="position:relative"><input id="rc" type="password" placeholder="تأكيد الباسورد"><button type="button" onclick="eye('rc',this)" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer">👁️</button></div>
 <select id="rplan"><option value="30">30 جنيه شهريا: تقريرين تختارهم</option><option value="50" selected>50 جنيه شهريا: كل التقارير</option><option value="300">300 جنيه سنويا: كل التقارير</option></select>
 <button class="btn gold" onclick="register()">إنشاء الحساب</button><button class="btn btn2" onclick="showLogin()">عندي حساب، دخول</button></div>
 <p id="msg" class="msg"></p></section>
@@ -36,7 +36,8 @@ let me=null,allUsers=[],filter='all';
 const $=id=>document.getElementById(id),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'')};
 function showReg(){$('loginBox').classList.add('hidden');$('regBox').classList.remove('hidden')}
 function showLogin(){$('regBox').classList.add('hidden');$('loginBox').classList.remove('hidden')}
-async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});const d=await r.json();if(!r.ok)throw new Error(d.error||'حصل خطأ');return d}
+function eye(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁️':'🙈'}
+async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){throw new Error('السيرفر مش متصل بقاعدة البيانات، راجع DATABASE_URL في Vercel')}if(!r.ok)throw new Error(d.error||'حصل خطأ');return d}
 async function register(){try{const d=await api('/api/register',{method:'POST',body:JSON.stringify({name:$('rn').value,username:$('ru').value,mobile:$('rm').value,password:$('rp').value,confirm:$('rc').value,plan:$('rplan').value})});msg(d.message,1);showLogin()}catch(e){msg(e.message)}}
 async function login(){try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});me=d.user;enter()}catch(e){msg(e.message)}}
 async function logout(){await api('/api/logout',{method:'POST'});location.reload()}
