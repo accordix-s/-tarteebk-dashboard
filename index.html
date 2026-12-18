@@ -134,4 +134,68 @@ draw();
 const q=new URLSearchParams(location.search).get('screen');
 if(q&&q!='login'){show('app');tab(q,document.querySelector(`[data-t=${q}]`))}else show('login');
 if(new URLSearchParams(location.search).get('pricing'))pricing();
-</script></body></html>
+</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+// ===== ربط حقيقي بالباك إند + تقارير وبايفوت إكسل حقيقي =====
+let ME=null, ROWS=[];
+async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'حصلت مشكلة');return j}
+window.enter=async function(){
+ if(!$('u').value||!$('p').value){$('msg').textContent='اكتب اسم المستخدم وكلمة المرور الأول';return}
+ confirmDo('تأكيد تسجيل الدخول','متأكد إنك عايز تدخل نظام ترتيبك؟',async()=>{
+  try{const j=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('u').value,password:$('p').value})});
+   ME=j.user;show('app');toast('تم تسجيل الدخول بنجاح، أهلاً بيك '+ME.name);
+   if(ME.role==='super_admin'){document.getElementById('adminNav').style.display='block';loadAdmin()}
+   else if(ME.remaining_days!==null)toast('متبقي في اشتراكك '+ME.remaining_days+' يوم');
+  }catch(e){$('msg').textContent=e.message;toast(e.message)}
+ })};
+// تسجيل مشترك جديد
+const regBtn=document.createElement('button');regBtn.className='chip';regBtn.textContent='إنشاء حساب جديد';regBtn.style.margin='8px';
+regBtn.onclick=async()=>{const name=prompt('الاسم بالكامل');if(!name)return;const username=prompt('اسم المستخدم');const mobile=prompt('رقم الموبايل');
+ const password=prompt('كلمة المرور');const confirm=prompt('تأكيد كلمة المرور');const plan=prompt('الباقة: 50 شهري أو 300 سنوي','50');
+ try{const j=await api('/api/register',{method:'POST',body:JSON.stringify({name,username,mobile,password,confirm,plan})});toast(j.message);alert(j.message)}catch(e){alert(e.message)}};
+document.querySelector('#login .card')?.appendChild(regBtn);
+// صفحة السوبر أدمن
+const nav=document.createElement('button');nav.className='nav';nav.id='adminNav';nav.style.display='none';nav.textContent='👑 إدارة المشتركين (سوبر أدمن)';
+nav.onclick=()=>{tab('adminPage',nav);loadAdmin()};document.querySelector('aside').appendChild(nav);
+const ap=document.createElement('section');ap.className='page';ap.id='adminPage';ap.style.display='none';
+ap.innerHTML='<h1>👑 إدارة المشتركين</h1><p class="muted">كل المشتركين وحالاتهم واشتراكاتهم وإيصالاتهم، من غير ما تشوف باسورداتهم</p><div class="card" style="overflow:auto"><table id="adminTbl"></table></div>';
+document.querySelector('main').appendChild(ap);
+async function loadAdmin(){try{const j=await api('/api/admin/users');
+ $('adminTbl').innerHTML='<tr><th>الاسم</th><th>اليوزر</th><th>الموبايل</th><th>الباقة</th><th>الحالة</th><th>متبقي</th><th>إيصال إنستاباي</th><th>إجراءات</th></tr>'+
+ j.users.map(u=>`<tr><td>${u.name}</td><td>${u.username}</td><td>${u.mobile||''}</td><td>${u.plan}</td><td><b>${u.status}</b></td><td>${u.remaining_days??'-'} يوم</td><td>${u.receipt_ref||'-'}</td>
+ <td>${['approve','reject','suspend','stop','activate'].map(a=>`<button class="chip" onclick="adminAct(${u.id},'${a}')">${{approve:'موافقة',reject:'رفض',suspend:'تعليق',stop:'إيقاف',activate:'تفعيل'}[a]}</button>`).join(' ')}
+ <button class="chip" onclick="adminReset(${u.id})">تصفير باسورد</button></td></tr>`).join('');
+}catch(e){toast(e.message)}}
+window.adminAct=async(id,a)=>confirmDo('تأكيد الإجراء','متأكد إنك عايز تنفذ الإجراء ده على المشترك؟',async()=>{
+ try{await api(`/api/admin/users/${id}/${a}`,{method:'POST',body:JSON.stringify({})});toast('تم تنفيذ الإجراء بنجاح');loadAdmin()}catch(e){alert(e.message)}});
+window.adminReset=async id=>{const np=prompt('الباسورد الجديد للمشترك');if(!np)return;
+ try{await api(`/api/admin/users/${id}/reset-password`,{method:'POST',body:JSON.stringify({password:np})});toast('تم تصفير الباسورد بنجاح')}catch(e){alert(e.message)}};
+// ===== قراءة إكسل حقيقية وبناء التقارير والبايفوت منها =====
+function setRows(rows){ROWS=rows.filter(r=>r.length>=3);data.length=0;
+ ROWS.forEach(r=>data.push([String(r[0]??''),String(r[1]??''),String(r[2]??''),+String(r[3]??0).replace(/[^0-9.-]/g,'')||0,+String(r[4]??0).replace(/[^0-9.-]/g,'')||0]));
+ chips('slRep',['الكل',...new Set(data.map(r=>r[0]))],'setRep');
+ chips('slMonth',['الكل',...new Set(data.map(r=>r[1]))],'setMonth');
+ fRep=fMonth='الكل';draw();buildPivot();toast('تم تحميل '+data.length+' صف، وكل التقارير والبايفوت جاهزين')}
+function buildPivot(){const d=filtered();const reps=[...new Set(d.map(r=>r[0]))],mons=[...new Set(d.map(r=>r[1]))];
+ let gt=0;let html='<h3>بايفوت تيبول (المندوب × الشهر = الرصيد)</h3><div style="overflow:auto"><table><tr><th>المندوب \\ الشهر</th>'+mons.map(m=>`<th>${m}</th>`).join('')+'<th>الإجمالي</th></tr>';
+ reps.forEach(rep=>{let rt=0;html+=`<tr><td><b>${rep}</b></td>`+mons.map(m=>{const v=d.filter(r=>r[0]==rep&&r[1]==m).reduce((s,r)=>s+r[3]-r[4],0);rt+=v;return `<td>${v.toLocaleString()}</td>`}).join('')+`<td><b>${rt.toLocaleString()}</b></td></tr>`;gt+=rt});
+ html+='<tr style="background:#062544;color:#ffcf4d;font-weight:900"><td>الإجمالي العام</td>'+mons.map(m=>`<td>${d.filter(r=>r[1]==m).reduce((s,r)=>s+r[3]-r[4],0).toLocaleString()}</td>`).join('')+`<td>${gt.toLocaleString()}</td></tr></table></div>`;
+ let pv=document.getElementById('pivotTable');if(!pv){pv=document.createElement('div');pv.className='card';pv.id='pivotTable';document.getElementById('pivot').appendChild(pv)}
+ pv.innerHTML=html}
+const _draw=draw;draw=function(){_draw();buildPivot()};
+document.querySelectorAll('input[type=file]').forEach(inp=>{inp.accept='.xlsx,.xls,.csv';inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ confirmDo('تأكيد رفع الملف','متأكد إنك عايز ترفع '+f.name+' وتولّد كل التقارير منه؟',async()=>{
+  try{const buf=await f.arrayBuffer();const wb=XLSX.read(buf);const ws=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(ws,{header:1});setRows(rows.slice(1));tab('reports',document.querySelector('[data-t=reports]'))}
+  catch(err){alert('معرفتش أقرأ الملف، اتأكد إنه إكسل سليم')}})}});
+// تصدير إكسل حقيقي من أزرار التقارير
+document.addEventListener('click',e=>{if(e.target.textContent.trim()==='تصدير'){e.preventDefault();
+ confirmDo('تأكيد التصدير','متأكد إنك عايز تصدّر التقرير إكسل؟',()=>{
+  const rows=[['المندوب','الشهر','العميل','مدين','دائن','الرصيد'],...filtered().map(r=>[...r,r[3]-r[4]])];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:18},{wch:14},{wch:20},{wch:14},{wch:14},{wch:14}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ترتيبك');
+  XLSX.writeFile(wb,'tarteebk-report.xlsx');toast('تم تصدير التقرير إكسل بنجاح')})}});
+buildPivot();
+</script>
+</body></html>
