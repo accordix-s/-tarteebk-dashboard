@@ -1,0 +1,1 @@
+export default function NotFound(){return <main dir='rtl' style={{padding:40,textAlign:'center'}}><img src='/branding/logo.png' width='260'/><h1>404 - الصفحة غير موجودة</h1><a href='/'>العودة لترتيبك</a></main>}
