@@ -198,4 +198,80 @@ document.addEventListener('click',e=>{if(e.target.textContent.trim()==='تصدي
   XLSX.writeFile(wb,'tarteebk-report.xlsx');toast('تم تصدير التقرير إكسل بنجاح')})}});
 buildPivot();
 </script>
+
+<style>
+.xp{display:flex;gap:0;background:#fff;border:1px solid #d4d4d4;border-radius:6px;overflow:hidden;direction:ltr;font-family:Calibri,Arial}
+.xpTable{flex:1;overflow:auto;padding:14px;background:#fff}
+.xpTable table{border-collapse:collapse;font-size:14px;min-width:560px}
+.xpTable td,.xpTable th{border:1px solid #d9e2ec;padding:5px 10px;white-space:nowrap;text-align:right;background:#fff}
+.xpTable th{background:#dce6f1;font-weight:700}
+.xpTable .gt td,.xpTable td.gt{background:#dce6f1;font-weight:800}
+.xpTable .sub td{font-weight:800;background:#eef3f8}
+.xpFields{width:300px;flex:none;background:#f3f3f3;border-left:1px solid #ccc;padding:12px;color:#333}
+.xpFields h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.xpField{background:#fff;border:1px solid #ccc;padding:6px 8px;margin:5px 0;cursor:grab;font-size:14px}
+.xpAreas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.xpArea{border:1px solid #bbb;background:#fff;min-height:86px;padding:6px}
+.xpArea b{font-size:12px;color:#555;letter-spacing:.5px}
+.xpChip{background:#e7f0fa;border:1px solid #9db8d2;padding:5px 7px;margin:5px 0;font-size:13px;display:flex;justify-content:space-between;gap:5px}
+.xpChip select{max-width:105px}
+@media(max-width:800px){.xp{flex-direction:column}.xpFields{width:auto}}
+</style>
+<script>
+// ===== Excel PivotTable الحقيقي زي إكسل =====
+let HEADERS=['المندوب','الشهر','العميل','مدين','دائن','الرصيد'];
+const _setRows=setRows;
+setRows=function(rows){_setRows(rows);renderXP()};
+let XP={rows:['المندوب'],cols:['الشهر'],vals:[{f:'الرصيد',agg:'Sum'}],filters:[]};
+let XPFilterVal={};
+function xpData(){return data.map(r=>({'المندوب':r[0],'الشهر':r[1],'العميل':r[2],'مدين':r[3],'دائن':r[4],'الرصيد':r[3]-r[4]}))}
+function xpUniq(d,f){return[...new Set(d.map(r=>String(r[f]??'')))]}
+function xpAgg(rows,v){const n=rows.map(r=>+r[v.f]||0);if(v.agg==='Count')return rows.length;const s=n.reduce((a,b)=>a+b,0);return v.agg==='Average'?(rows.length?s/rows.length:0):s}
+const xpFmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderXP(){
+ const page=document.getElementById('pivot');if(!page)return;
+ let box=document.getElementById('xpBox');
+ if(!box){box=document.createElement('div');box.id='xpBox';page.prepend(box);
+  const old=document.getElementById('piv');if(old)old.style.display='none';}
+ const d0=xpData();
+ const d=d0.filter(r=>XP.filters.every(f=>!XPFilterVal[f]||XPFilterVal[f]=='(All)'||String(r[f])==XPFilterVal[f]));
+ const colVals=XP.cols.length?xpUniq(d,XP.cols[0]):[''];
+ const v=XP.vals[0]||{f:'الرصيد',agg:'Sum'};
+ // تجميع الصفوف المتداخلة
+ function group(rows,fields,depth){
+   if(!fields.length)return[{label:'',rows,depth}];
+   return xpUniq(rows,fields[0]).flatMap(k=>{
+     const sub=rows.filter(r=>String(r[fields[0]])==k);
+     if(fields.length==1)return[{label:k,rows:sub,depth}];
+     return[{label:k,rows:sub,depth,subtotal:true},...group(sub,fields.slice(1),depth+1)];
+   });
+ }
+ const groups=group(d,XP.rows,0);
+ let t='<table>';
+ XP.filters.forEach(f=>{t+=`<tr><td style="border:0"></td><td>${f}</td><td><select onchange="XPFilterVal['${f}']=this.value;renderXP()"><option>(All)</option>${xpUniq(d0,f).map(x=>`<option ${XPFilterVal[f]==x?'selected':''}>${x}</option>`).join('')}</select></td></tr>`});
+ t+=`<tr><th></th><th>Column Labels</th>${colVals.map(c=>`<th>${c}</th>`).join('')}<th>Grand Total</th></tr>`;
+ t+=`<tr><th>${v.agg} of ${v.f}</th><th>Row Labels</th>${colVals.map(()=>'<th></th>').join('')}<th></th></tr>`;
+ groups.forEach(g=>{
+   t+=`<tr class="${g.subtotal?'sub':''}"><td></td><td style="padding-left:${10+g.depth*22}px;text-align:left">${g.label}</td>`;
+   colVals.forEach(c=>{const rr=XP.cols.length?g.rows.filter(r=>String(r[XP.cols[0]])==c):g.rows;t+=`<td>${xpFmt(xpAgg(rr,v))}</td>`});
+   t+=`<td class="gt">${xpFmt(xpAgg(g.rows,v))}</td></tr>`;
+ });
+ t+=`<tr class="gt"><td></td><td style="text-align:left">Grand Total</td>${colVals.map(c=>`<td>${xpFmt(xpAgg(XP.cols.length?d.filter(r=>String(r[XP.cols[0]])==c):d,v))}</td>`).join('')}<td>${xpFmt(xpAgg(d,v))}</td></tr></table>`;
+ const area=(name,title)=>`<div class="xpArea" ondragover="event.preventDefault()" ondrop="xpDrop(event,'${name}')"><b>${title}</b>${(name=='vals'?XP.vals.map((x,i)=>`<div class="xpChip"><span>${x.agg} of ${x.f}</span><select onchange="XP.vals[${i}].agg=this.value;renderXP()">${['Sum','Count','Average'].map(a=>`<option ${x.agg==a?'selected':''}>${a}</option>`).join('')}</select><a href="#" onclick="XP.vals.splice(${i},1);renderXP();return false">✕</a></div>`).join(''):XP[name].map((f,i)=>`<div class="xpChip"><span>${f}</span><a href="#" onclick="XP.${name}.splice(${i},1);renderXP();return false">✕</a></div>`).join(''))}</div>`;
+ box.innerHTML=`<h3 style="margin:4px 0 10px">PivotTable — اسحب الحقول زي إكسل بالظبط</h3><div class="xp">
+  <div class="xpTable">${t}</div>
+  <div class="xpFields"><h3>PivotTable Fields</h3><div style="font-size:13px">Choose fields to add to report:</div>
+   ${HEADERS.map(f=>`<div class="xpField" draggable="true" ondragstart="event.dataTransfer.setData('text','${f}')"><input type="checkbox" ${[...XP.rows,...XP.cols,...XP.filters].includes(f)||XP.vals.some(x=>x.f==f)?'checked':''} onchange="xpCheck('${f}',this.checked)"> ${f}</div>`).join('')}
+   <div style="margin-top:14px;font-size:13px">Drag fields between areas below:</div>
+   <div class="xpAreas">${area('cols','▦ COLUMNS')}${area('filters','▼ FILTERS')}${area('vals','Σ VALUES')}${area('rows','☰ ROWS')}</div>
+  </div></div>`;
+}
+function xpDrop(e,area){e.preventDefault();const f=e.dataTransfer.getData('text');if(!f)return;
+ ['rows','cols','filters'].forEach(a=>XP[a]=XP[a].filter(x=>x!=f));XP.vals=XP.vals.filter(x=>x.f!=f);
+ if(area=='vals')XP.vals=[{f,agg:'Sum'}];else XP[area].push(f);renderXP()}
+function xpCheck(f,on){if(!on){['rows','cols','filters'].forEach(a=>XP[a]=XP[a].filter(x=>x!=f));XP.vals=XP.vals.filter(x=>x.f!=f)}
+ else if(typeof data[0]&&['مدين','دائن','الرصيد'].includes(f))XP.vals=[{f,agg:'Sum'}];else XP.rows.push(f);renderXP()}
+buildPivot=renderXP;
+renderXP();
+</script>
 </body></html>
