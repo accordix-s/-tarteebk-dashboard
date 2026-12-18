@@ -1,2 +1,2 @@
-import AnalyticsStudio from '@/components/AnalyticsStudio';
-export default function Page(){return <AnalyticsStudio/>}
+import InfoPage from '@/components/InfoPage';
+export default function Page(){return <InfoPage title="سياسة الخصوصية" body=["ملفاتك خاصة بك ولا يطلع عليها غيرك، ومحمية بصلاحيات قاعدة البيانات."]/>}

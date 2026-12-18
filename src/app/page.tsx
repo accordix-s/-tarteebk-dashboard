@@ -1,2 +1,2 @@
-import AnalyticsStudio from '@/components/AnalyticsStudio';
-export default function Page(){return <AnalyticsStudio/>}
+import Landing from '@/components/Landing';
+export default function Page(){return <Landing/>}

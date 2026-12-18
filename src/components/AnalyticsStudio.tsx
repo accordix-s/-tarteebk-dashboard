@@ -9,7 +9,7 @@ export default function AnalyticsStudio(){
  const [rows,setRows]=useState<any[]>([]);const [fileName,setFileName]=useState('');const [sheets,setSheets]=useState<string[]>([]);const [wb,setWb]=useState<any>(null);
  const [group,setGroup]=useState('');const [value,setValue]=useState('');const [colF,setColF]=useState('');const [agg,setAgg]=useState('sum');const [chart,setChart]=useState('bar');
  const [msg,setMsg]=useState('أهلاً بك في ترتيبك! ارفع ملف Excel أو CSV ودع ترتيبك يحلله.');
- const [email,setEmail]=useState('');const [pass,setPass]=useState('');const [showPass,setShowPass]=useState(false);const [name,setName]=useState('');const [mobile,setMobile]=useState('');const [plan,setPlan]=useState('monthly');const [user,setUser]=useState<any>(null);
+ const [email,setEmail]=useState('');const [pass,setPass]=useState('');const [user,setUser]=useState<any>(null);
  const cols=rows.length?Object.keys(rows[0]):[];const prof=useMemo(()=>profile(rows),[rows]);
  const grouped=useMemo(()=>group&&value?groupBy(rows,group,value,agg):[],[rows,group,value,agg]);
  const piv=useMemo(()=>group&&colF&&value?pivot(rows,group,colF,value,agg):null,[rows,group,colF,value,agg]);
@@ -22,13 +22,8 @@ export default function AnalyticsStudio(){
    const {data:{user:u}}=await supabase.auth.getUser();if(u)await supabase.from('user_files').insert({user_id:u.id,file_name:f.name,file_size:f.size,status:'analyzed',rows_count:rows.length});
   }catch{setMsg('تعذر إكمال تحليل الملف. يرجى مراجعة تنسيق البيانات والمحاولة مرة أخرى.')}}
  function exportExcel(){const ws=XLSX.utils.json_to_sheet(piv?piv.rows:rows);const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,ws,'TARTEEBK');XLSX.writeFile(book,'tarteebk-report.xlsx')}
- async function auth(mode:string){
-  if(mode==='in'){try{const r=await fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:email,password:pass})});
-   const d=await r.json();if(d.ok){localStorage.setItem('tarteebk_admin',d.token);setMsg('أهلاً بك يا سوبر أدمن 👑 جارٍ تحويلك للوحة الإدارة');setTimeout(()=>location.href='/admin',700);return}}catch{}}
-  const fn=mode==='up'?supabase.auth.signUp({email,password:pass,options:{data:{name,mobile,plan}}}):supabase.auth.signInWithPassword({email,password:pass});
-  const {data,error}=await fn;if(error)setMsg(error.message);else{setUser(data.user);setMsg(mode==='up'?'أهلاً بك في ترتيبك! تم إنشاء حسابك، ادفع بإنستاباي وارفع الإيصال للتفعيل.':'مرحباً بك في ترتيبك!')}}
- async function forgot(){if(!email){setMsg('اكتب بريدك الإلكتروني الأول');return}
-  const {error}=await supabase.auth.resetPasswordForEmail(email);setMsg(error?error.message:'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك ✅')}
+ async function auth(mode:string){const fn=mode==='up'?supabase.auth.signUp({email,password:pass}):supabase.auth.signInWithPassword({email,password:pass});
+  const {data,error}=await fn;if(error)setMsg(error.message);else{setUser(data.user);setMsg('مرحباً بك في ترتيبك!')}}
  const total=grouped.reduce((a,x)=>a+x.value,0);
  return <div dir="rtl" className="min-h-screen bg-[#F5F7FA] text-[#102F46]" style={{fontFamily:'Cairo,sans-serif'}}>
   <header className="bg-white shadow sticky top-0 z-10"><div className="max-w-7xl mx-auto flex items-center justify-between p-3">
@@ -42,15 +37,10 @@ export default function AnalyticsStudio(){
     <h1 className="text-4xl font-black relative">ترتيبك للتحليلات | TARTEEBK ANALYTICS</h1>
     <p className="text-lg text-slate-600 relative">{msg}</p>
     <div className="grid md:grid-cols-3 gap-3 max-w-3xl mx-auto mt-5 relative">
-     <input className="border-2 rounded-2xl p-3" placeholder="الاسم (للحساب الجديد)" value={name} onChange={e=>setName(e.target.value)}/>
-     <input className="border-2 rounded-2xl p-3" placeholder="رقم الموبايل" value={mobile} onChange={e=>setMobile(e.target.value)}/>
-     <select className="border-2 rounded-2xl p-3" value={plan} onChange={e=>setPlan(e.target.value)}><option value="monthly">شهري 50 جنيه</option><option value="yearly">سنوي 300 جنيه</option></select>
-     <input className="border-2 rounded-2xl p-3" placeholder="البريد الإلكتروني / يوزر السوبر أدمن" value={email} onChange={e=>setEmail(e.target.value)}/>
-     <div className="relative"><input type={showPass?'text':'password'} className="w-full border-2 rounded-2xl p-3" placeholder="كلمة المرور" value={pass} onChange={e=>setPass(e.target.value)}/>
-     <button type="button" onClick={()=>setShowPass(!showPass)} className="absolute left-3 top-3">{showPass?'🙈':'👁️'}</button></div>
+     <input className="border-2 rounded-2xl p-3" placeholder="البريد الإلكتروني" value={email} onChange={e=>setEmail(e.target.value)}/>
+     <input type="password" className="border-2 rounded-2xl p-3" placeholder="كلمة المرور" value={pass} onChange={e=>setPass(e.target.value)}/>
      <div className="flex gap-2"><button onClick={()=>auth('in')} className="flex-1 bg-[#102F46] text-white rounded-2xl font-black">دخول</button>
-     <button onClick={()=>auth('up')} className="flex-1 bg-[#079D9A] text-white rounded-2xl font-black">حساب جديد</button></div>
-     <button onClick={forgot} className="text-[#079D9A] font-black">نسيت كلمة المرور؟</button></div>
+     <button onClick={()=>auth('up')} className="flex-1 bg-[#079D9A] text-white rounded-2xl font-black">حساب جديد</button></div></div>
    </section>
    <section id="upload" className="bg-white rounded-[28px] p-8 shadow border-4 border-dashed border-[#079D9A] text-center">
     <h2 className="text-3xl font-black">ارفع ملف Excel أو CSV</h2><p>{fileName||'XLSX / XLS / CSV'}</p>

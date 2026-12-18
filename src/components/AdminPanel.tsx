@@ -11,15 +11,13 @@ export default function AdminPanel({section='dashboard'}:{section?:string}){
   if(t)fetch('/api/admin-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t})})
    .then(r=>r.json()).then(d=>setOk(!!d.ok));
   const table=TABLES[section];
-  if(table)fetch('/api/admin-data',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({token:localStorage.getItem('tarteebk_admin'),table})}).then(r=>r.json())
-   .then(d=>{if(!d.ok)setMsg('Supabase: '+(d.error||'خطأ'));else setRows(d.rows||[])});
+  if(table)supabase.from(table).select('*').order('created_at',{ascending:false}).limit(200)
+   .then(({data,error})=>{if(error)setMsg('Supabase: '+error.message);else setRows(data||[])});
  },[section]);
  async function setStatus(row:any,status:string){const table=TABLES[section];if(!table)return;
-  const r=await fetch('/api/admin-data',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({token:localStorage.getItem('tarteebk_admin'),table,id:row.id,status})});
-  const d=await r.json();const data={...(row.data||{}),status};
-  if(!d.ok)setMsg(d.error||'خطأ');else{setRows(rows.map(x=>x.id===row.id?{...x,data}:x));setMsg('تم التحديث بنجاح ✅')}}
+  const data={...(row.data||{}),status};
+  const {error}=await supabase.from(table).update({data}).eq('id',row.id);
+  if(error)setMsg(error.message);else{setRows(rows.map(r=>r.id===row.id?{...r,data}:r));setMsg('تم التحديث بنجاح ✅')}}
  function saveBranding(){localStorage.setItem('tarteebk_logo',logo);localStorage.setItem('tarteebk_watermark',wm?'1':'0');
   localStorage.setItem('tarteebk_wm_opacity',String(opacity));setMsg('تم حفظ الهوية، اللوجو هيتحدث في كل الصفحات ✅')}
  function savePlans(){localStorage.setItem('tarteebk_monthly',String(monthly));localStorage.setItem('tarteebk_yearly',String(yearly));setMsg('تم حفظ الأسعار ✅')}

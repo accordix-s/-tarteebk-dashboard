@@ -1,2 +1,2 @@
-import AdminPanel from '@/components/AdminPanel';
-export default function Page(){return <AdminPanel section="audit"/>}
+import AnalyticsStudio from '@/components/AnalyticsStudio';
+export default function Page(){return <AnalyticsStudio/>}
