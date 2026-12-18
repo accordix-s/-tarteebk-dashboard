@@ -1,1 +1,1 @@
-export default function NotFound(){return <main dir='rtl' style={{padding:40,textAlign:'center'}}><img src='/branding/logo.png' width='260'/><h1>404 - الصفحة غير موجودة</h1><a href='/'>العودة لترتيبك</a></main>}
+export default function NotFound(){return <main dir='rtl' className='min-h-screen flex flex-col items-center justify-center gap-4'><img src='/branding/logo.png' className='h-40 object-contain'/><h1 className='text-4xl font-black'>الصفحة غير موجودة</h1><a href='/' className='bg-[#D6A63E] px-8 py-3 rounded-2xl font-black'>الرئيسية</a></main>}

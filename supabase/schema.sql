@@ -1,0 +1,2 @@
+-- TARTEEBK schema (already created in Supabase; kept for reference)
+-- tables: users, activity_log

@@ -1,4 +1,2 @@
-# TARTEEBK Dashboard | ترتيبك للتحليلات
-Next.js + TypeScript + Tailwind + Recharts + Supabase + Vercel
-
-راجع docs/DEPLOY.md
+# TARTEEBK | ترتيبك
+منصة تحليلات Excel وCSV: جداول وبايفوت وشارت وتقارير واشتراكات وسوبر أدمن.

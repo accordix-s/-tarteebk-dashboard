@@ -1,97 +1,231 @@
 "use client";
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import * as XLSX from 'xlsx';
 import {BarChart,Bar,LineChart,Line,PieChart,Pie,Cell,AreaChart,Area,XAxis,YAxis,Tooltip,ResponsiveContainer} from 'recharts';
 import {profile,groupBy,pivot,duplicates,quality} from '@/lib/analytics/engine';
-import {supabase} from '@/lib/supabase/client';
-const COLORS=['#102F46','#079D9A','#D6A63E','#2f80ed','#9b51e0'];
-export default function AnalyticsStudio(){
- const [rows,setRows]=useState<any[]>([]);const [fileName,setFileName]=useState('');const [sheets,setSheets]=useState<string[]>([]);const [wb,setWb]=useState<any>(null);
- const [group,setGroup]=useState('');const [value,setValue]=useState('');const [colF,setColF]=useState('');const [agg,setAgg]=useState('sum');const [chart,setChart]=useState('bar');
- const [msg,setMsg]=useState('أهلاً بك في ترتيبك! ارفع ملف Excel أو CSV ودع ترتيبك يحلله.');
- const [email,setEmail]=useState('');const [pass,setPass]=useState('');const [user,setUser]=useState<any>(null);
- const cols=rows.length?Object.keys(rows[0]):[];const prof=useMemo(()=>profile(rows),[rows]);
- const grouped=useMemo(()=>group&&value?groupBy(rows,group,value,agg):[],[rows,group,value,agg]);
- const piv=useMemo(()=>group&&colF&&value?pivot(rows,group,colF,value,agg):null,[rows,group,colF,value,agg]);
- function loadSheet(book:any,name:string){const data=XLSX.utils.sheet_to_json(book.Sheets[name],{defval:''});setRows(data as any[]);
-  const cs=data.length?Object.keys(data[0] as any):[];setGroup(cs[0]||'');setColF(cs[1]||cs[0]||'');
-  const numeric=cs.find(c=>data.some((r:any)=>!isNaN(Number(String(r[c]).replace(/,/g,'')))&&r[c]!==''));setValue(numeric||cs[cs.length-1]||'');
-  setMsg('أصبح تقريرك جاهزاً! يمكنك استعراض الجداول والرسوم والبايفوت.')}
- async function onFile(e:any){const f=e.target.files?.[0];if(!f)return;setFileName(f.name);setMsg('تم رفع الملف بنجاح، وجارٍ تجهيزه للتحليل.');
-  try{const buf=await f.arrayBuffer();const book=XLSX.read(buf);setWb(book);setSheets(book.SheetNames);loadSheet(book,book.SheetNames[0]);
-   const {data:{user:u}}=await supabase.auth.getUser();if(u)await supabase.from('user_files').insert({user_id:u.id,file_name:f.name,file_size:f.size,status:'analyzed',rows_count:rows.length});
-  }catch{setMsg('تعذر إكمال تحليل الملف. يرجى مراجعة تنسيق البيانات والمحاولة مرة أخرى.')}}
- function exportExcel(){const ws=XLSX.utils.json_to_sheet(piv?piv.rows:rows);const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,ws,'TARTEEBK');XLSX.writeFile(book,'tarteebk-report.xlsx')}
- async function auth(mode:string){const fn=mode==='up'?supabase.auth.signUp({email,password:pass}):supabase.auth.signInWithPassword({email,password:pass});
-  const {data,error}=await fn;if(error)setMsg(error.message);else{setUser(data.user);setMsg('مرحباً بك في ترتيبك!')}}
+const COLORS=['#102F46','#079D9A','#D6A63E','#2f80ed','#9b51e0','#eb5757'];
+export default function AnalyticsStudio({section='dashboard'}:{section?:string}){
+ const [rows,setRows]=useState<any[]>([]);
+ const [fileName,setFileName]=useState('');
+ const [sheets,setSheets]=useState<string[]>([]);
+ const [wb,setWb]=useState<any>(null);
+ const [sheet,setSheet]=useState('');
+ const [group,setGroup]=useState('');
+ const [value,setValue]=useState('');
+ const [colF,setColF]=useState('');
+ const [agg,setAgg]=useState('sum');
+ const [chart,setChart]=useState('bar');
+ const [filterCol,setFilterCol]=useState('');
+ const [filterVal,setFilterVal]=useState('الكل');
+ const [msg,setMsg]=useState('ارفع ملف Excel أو CSV، وترتيبك هيقرأ كل الشيتات والأعمدة ويحللها.');
+ function setupCols(data:any[]){
+  const cs=data.length?Object.keys(data[0]):[];
+  setGroup(cs[0]||'');setColF(cs[1]||cs[0]||'');setFilterCol(cs[0]||'');
+  const numeric=cs.find(c=>data.filter((r:any)=>r[c]!==''&&!isNaN(Number(String(r[c]).replace(/,/g,'')))).length>data.length/2);
+  setValue(numeric||cs[cs.length-1]||'');
+ }
+ useEffect(()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem('tarteebk_last')||'null');
+   if(saved&&saved.rows&&saved.rows.length){setRows(saved.rows);setFileName(saved.fileName||'');setupCols(saved.rows)}
+  }catch(e){}
+ },[]);
+ const cols=rows.length?Object.keys(rows[0]):[];
+ const filtered=useMemo(()=>(filterVal==='الكل'||!filterCol)?rows:rows.filter(r=>String(r[filterCol])===filterVal),[rows,filterCol,filterVal]);
+ const filterOptions=useMemo(()=>filterCol?['الكل',...Array.from(new Set(rows.map(r=>String(r[filterCol]??''))))].slice(0,60):['الكل'],[rows,filterCol]);
+ const prof=useMemo(()=>profile(filtered),[filtered]);
+ const grouped=useMemo(()=>(group&&value)?groupBy(filtered,group,value,agg):[],[filtered,group,value,agg]);
+ const piv=useMemo(()=>(group&&colF&&value)?pivot(filtered,group,colF,value,agg):null,[filtered,group,colF,value,agg]);
+ const errors=useMemo(()=>filtered.reduce((a,r)=>a+Object.values(r).filter(v=>typeof v==='string'&&v.startsWith('#')).length,0),[filtered]);
  const total=grouped.reduce((a,x)=>a+x.value,0);
- return <div dir="rtl" className="min-h-screen bg-[#F5F7FA] text-[#102F46]" style={{fontFamily:'Cairo,sans-serif'}}>
-  <header className="bg-white shadow sticky top-0 z-10"><div className="max-w-7xl mx-auto flex items-center justify-between p-3">
-   <img src="/branding/logo.png" className="h-20 object-contain" alt="TARTEEBK"/>
-   <nav className="hidden md:flex gap-5 font-bold"><a href="#dash">لوحة التحكم</a><a href="#upload">رفع ملف</a><a href="#reports">التقارير</a><a href="#pivot">Pivot</a><a href="#pricing">الأسعار</a><a href="#admin">السوبر أدمن</a></nav>
-   <a className="bg-[#D6A63E] px-5 py-3 rounded-2xl font-black" href="https://ipn.eg/S/michealmofeed/instapay/73dX8i" target="_blank">اشترك بإنستاباي</a></div></header>
-  <main className="max-w-7xl mx-auto p-5 space-y-6">
-   <section className="bg-white rounded-[28px] p-8 shadow text-center relative overflow-hidden">
-    <img src="/branding/logo.png" className="absolute inset-0 m-auto w-[420px] opacity-[.06] pointer-events-none"/>
-    <img src="/branding/logo.png" className="h-44 mx-auto object-contain relative"/>
-    <h1 className="text-4xl font-black relative">ترتيبك للتحليلات | TARTEEBK ANALYTICS</h1>
-    <p className="text-lg text-slate-600 relative">{msg}</p>
-    <div className="grid md:grid-cols-3 gap-3 max-w-3xl mx-auto mt-5 relative">
-     <input className="border-2 rounded-2xl p-3" placeholder="البريد الإلكتروني" value={email} onChange={e=>setEmail(e.target.value)}/>
-     <input type="password" className="border-2 rounded-2xl p-3" placeholder="كلمة المرور" value={pass} onChange={e=>setPass(e.target.value)}/>
-     <div className="flex gap-2"><button onClick={()=>auth('in')} className="flex-1 bg-[#102F46] text-white rounded-2xl font-black">دخول</button>
-     <button onClick={()=>auth('up')} className="flex-1 bg-[#079D9A] text-white rounded-2xl font-black">حساب جديد</button></div></div>
-   </section>
-   <section id="upload" className="bg-white rounded-[28px] p-8 shadow border-4 border-dashed border-[#079D9A] text-center">
-    <h2 className="text-3xl font-black">ارفع ملف Excel أو CSV</h2><p>{fileName||'XLSX / XLS / CSV'}</p>
-    <input type="file" accept=".xlsx,.xls,.csv" onChange={onFile} className="mt-4"/>
-    {sheets.length>1&&<select className="border rounded-xl p-2 mr-3" onChange={e=>loadSheet(wb,e.target.value)}>{sheets.map(s=><option key={s}>{s}</option>)}</select>}
-   </section>
-   <section id="dash" className="grid md:grid-cols-4 gap-4">
-    {[['الصفوف',rows.length],['الأعمدة',cols.length],['المكررات',duplicates(rows)],['جودة البيانات %',quality(rows)]].map(([k,v])=>
-     <div key={k as string} className="bg-white rounded-3xl p-6 shadow"><p className="text-slate-500">{k}</p><b className="text-4xl">{v as any}</b></div>)}
-   </section>
-   {!!rows.length&&<>
-   <section className="bg-white rounded-[28px] p-6 shadow"><h2 className="text-2xl font-black mb-4">إعدادات التحليل والبايفوت</h2>
-    <div className="grid md:grid-cols-5 gap-3">
-     {[['Rows / التجميع',group,setGroup],['Columns',colF,setColF],['Values',value,setValue]].map(([label,val,set]:any)=>
-      <label key={label}>{label}<select className="w-full border-2 rounded-2xl p-3" value={val} onChange={e=>set(e.target.value)}>{cols.map(c=><option key={c}>{c}</option>)}</select></label>)}
-     <label>Aggregation<select className="w-full border-2 rounded-2xl p-3" value={agg} onChange={e=>setAgg(e.target.value)}>
-      <option value="sum">Sum</option><option value="count">Count</option><option value="avg">Average</option><option value="min">Min</option><option value="max">Max</option></select></label>
-     <label>نوع الشارت<select className="w-full border-2 rounded-2xl p-3" value={chart} onChange={e=>setChart(e.target.value)}>
-      <option value="bar">Bar</option><option value="line">Line</option><option value="area">Area</option><option value="pie">Pie / Donut</option></select></label>
-    </div></section>
-   <section className="bg-white rounded-[28px] p-6 shadow"><h2 className="text-2xl font-black">الملخص الإحصائي</h2>
-    <div className="overflow-auto"><table className="w-full text-center"><thead><tr className="bg-[#102F46] text-[#D6A63E]">{['العمود','النوع','العدد','الناقص','الفريد','الإجمالي','المتوسط','الأقل','الأعلى'].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead>
-    <tbody>{prof.map(p=><tr key={p.column} className="border-b"><td className="p-3 font-bold">{p.column}</td><td>{p.type}</td><td>{p.count}</td><td>{p.missing}</td><td>{p.unique}</td><td>{p.sum.toLocaleString()}</td><td>{p.avg.toFixed(2)}</td><td>{p.min}</td><td>{p.max}</td></tr>)}</tbody></table></div></section>
-   <section id="reports" className="grid lg:grid-cols-2 gap-5">
-    <div className="bg-white rounded-[28px] p-6 shadow"><h2 className="text-2xl font-black">أعلى 10 / الترتيب والنسب</h2>
-     {grouped.slice(0,10).map((g,i)=><div key={g.name} className="my-3"><div className="flex justify-between"><b>{i+1}. {g.name}</b><span>{g.value.toLocaleString()} ({total?Math.round(g.value/total*100):0}%)</span></div>
-      <div className="h-3 bg-slate-100 rounded-full"><div className="h-3 rounded-full bg-gradient-to-l from-[#079D9A] to-[#D6A63E]" style={{width:`${grouped[0]?g.value/grouped[0].value*100:0}%`}}/></div></div>)}
-    </div>
-    <div className="bg-white rounded-[28px] p-6 shadow"><h2 className="text-2xl font-black">الرسم البياني</h2><div className="h-80"><ResponsiveContainer>
-     {chart==='line'?<LineChart data={grouped}><XAxis dataKey="name"/><YAxis/><Tooltip/><Line dataKey="value" stroke="#079D9A" strokeWidth={4}/></LineChart>:
-      chart==='area'?<AreaChart data={grouped}><XAxis dataKey="name"/><YAxis/><Tooltip/><Area dataKey="value" fill="#079D9A"/></AreaChart>:
-      chart==='pie'?<PieChart><Pie data={grouped} dataKey="value" nameKey="name" innerRadius={60} outerRadius={110} label>{grouped.map((_,i)=><Cell key={i} fill={COLORS[i%5]}/>)}</Pie><Tooltip/></PieChart>:
-      <BarChart data={grouped}><XAxis dataKey="name"/><YAxis/><Tooltip/><Bar dataKey="value" fill="#079D9A" radius={[10,10,0,0]}/></BarChart>}
-    </ResponsiveContainer></div></div></section>
-   <section id="pivot" className="bg-white rounded-[28px] p-6 shadow relative overflow-hidden">
-    <img src="/branding/logo.png" className="absolute inset-0 m-auto w-[500px] opacity-[.05] pointer-events-none"/>
-    <div className="flex justify-between relative"><h2 className="text-2xl font-black">Pivot Table</h2>
-    <div className="flex gap-2"><button onClick={exportExcel} className="bg-[#D6A63E] px-5 py-3 rounded-2xl font-black">تصدير Excel</button>
-    <button onClick={()=>window.print()} className="bg-[#102F46] text-white px-5 py-3 rounded-2xl font-black">PDF / طباعة</button></div></div>
-    <div className="overflow-auto relative"><table className="w-full text-center"><thead><tr className="bg-[#102F46] text-[#D6A63E]"><th className="p-3">{group}</th>{piv?.cols.map(c=><th key={c} className="p-3">{c}</th>)}<th>الإجمالي</th></tr></thead>
-    <tbody>{piv?.rows.map((r,i)=><tr key={i} className="border-b"><td className="p-3 font-bold">{r[group]}</td>{piv.cols.map(c=><td key={c}>{Number(r[c]).toLocaleString()}</td>)}<td className="font-black">{Number(r['الإجمالي']).toLocaleString()}</td></tr>)}</tbody></table></div>
-   </section>
-   <section className="bg-white rounded-[28px] p-6 shadow"><h2 className="text-2xl font-black">معاينة البيانات</h2><div className="overflow-auto max-h-96">
-    <table className="w-full text-center"><thead><tr className="bg-[#102F46] text-white">{cols.map(c=><th key={c} className="p-3">{c}</th>)}</tr></thead>
-    <tbody>{rows.slice(0,100).map((r,i)=><tr key={i} className="border-b">{cols.map(c=><td key={c} className="p-2">{String(r[c]??'')}</td>)}</tr>)}</tbody></table></div></section></>}
-   <section id="pricing" className="grid md:grid-cols-2 gap-5">
-    {[['شهري','50 جنيه'],['سنوي 👑','300 جنيه']].map(([k,v])=><div key={k} className="bg-white rounded-[28px] p-8 shadow text-center"><h3 className="font-black text-xl">{k}</h3><p className="text-5xl font-black my-4">{v}</p>
-     <p>كل التحليلات والتقارير والبايفوت والتصدير</p><a href="https://ipn.eg/S/michealmofeed/instapay/73dX8i" target="_blank" className="inline-block mt-5 bg-[#D6A63E] px-8 py-4 rounded-2xl font-black">ادفع بإنستاباي michealmofeed@instapay</a></div>)}
-   </section>
-   <section id="admin" className="bg-[#102F46] text-white rounded-[28px] p-8 shadow"><h2 className="text-3xl font-black">لوحة السوبر أدمن</h2>
-    <p className="mt-3">إدارة المستخدمين والاشتراكات والمدفوعات والباقات والكوبونات والشعار والهوية والإشعارات والدعم وسجل العمليات، وكلها محمية بـ RLS وصلاحيات الخادم في Supabase.</p>
-    <div className="flex gap-3 mt-5 flex-wrap"><a className="bg-[#079D9A] px-5 py-3 rounded-2xl font-black" href="https://whatsapp.com/channel/0029VbD6IaIBPzjSW4LDoZ3h" target="_blank">قناة واتساب</a>
-    <a className="bg-white text-[#102F46] px-5 py-3 rounded-2xl font-black" href="https://www.facebook.com/share/19DLVVNZwt/?mibextid=wwXIfr" target="_blank">فيسبوك</a></div></section>
-  </main></div>}
+ function loadSheet(book:any,name:string,fn:string){
+  setSheet(name);
+  const data=XLSX.utils.sheet_to_json(book.Sheets[name],{defval:'',raw:false}) as any[];
+  setRows(data);setupCols(data);setFilterVal('الكل');
+  try{localStorage.setItem('tarteebk_last',JSON.stringify({rows:data.slice(0,5000),fileName:fn}))}catch(e){}
+  setMsg('تمت قراءة شيت "'+name+'": '+data.length+' صف و'+(data.length?Object.keys(data[0]).length:0)+' عمود. تقريرك جاهز');
+ }
+ async function onFile(e:any){
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  setFileName(f.name);
+  setMsg('تم رفع الملف بنجاح، وجارٍ قراءة كل الشيتات...');
+  try{
+   const book=XLSX.read(await f.arrayBuffer(),{cellFormula:true});
+   setWb(book);setSheets(book.SheetNames);
+   loadSheet(book,book.SheetNames[0],f.name);
+  }catch(err){setMsg('تعذر قراءة الملف. تأكد إنه XLSX أو XLS أو CSV سليم وحاول تاني.')}
+ }
+ function exportExcel(){
+  const book=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(filtered),'البيانات');
+  if(piv)XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(piv.rows),'Pivot');
+  XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(prof),'الملخص الإحصائي');
+  XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(grouped),'الترتيب');
+  XLSX.writeFile(book,'tarteebk-report.xlsx');
+ }
+ const card="bg-white rounded-[28px] shadow p-6";
+ const show=(...s:string[])=>section==='dashboard'||s.indexOf(section)>=0;
+ const kpis:[string,any][]=[['الصفوف',filtered.length],['الأعمدة',cols.length],['الشيتات',sheets.length||1],['المكررات',duplicates(filtered)],['أخطاء الصيغ',errors],['جودة البيانات %',quality(filtered)]];
+ return (
+  <div className="space-y-5 relative">
+   <img src="/branding/logo.png" alt="" className="fixed inset-0 m-auto w-[520px] opacity-[.04] pointer-events-none"/>
+   <div className={card+" border-r-8 border-[#079D9A] font-bold text-lg relative"}>{msg}</div>
+   {show('upload') && (
+    <section className={card+" border-4 border-dashed border-[#079D9A] text-center"}>
+     <div className="text-6xl">📤</div>
+     <h2 className="text-3xl font-black mt-2">ارفع ملف Excel أو CSV</h2>
+     <p className="text-slate-500">{fileName||'XLSX / XLS / CSV — كل الشيتات هتتقرأ'}</p>
+     <input type="file" accept=".xlsx,.xls,.csv" onChange={onFile} className="mt-4"/>
+     {sheets.length>0 && (
+      <div className="mt-4 flex gap-2 justify-center flex-wrap">
+       {sheets.map(s=>(
+        <button key={s} onClick={()=>loadSheet(wb,s,fileName)} className={"px-4 py-2 rounded-xl font-black "+(s===sheet?'bg-[#102F46] text-[#D6A63E]':'bg-[#F5F7FA]')}>{s}</button>))}
+      </div>)}
+    </section>)}
+   {rows.length>0 && (
+    <>
+     <section className="grid md:grid-cols-3 lg:grid-cols-6 gap-4">
+      {kpis.map(([k,v])=>(
+       <div key={k} className={card}><p className="text-slate-500 font-bold">{k}</p><b className="text-4xl">{v}</b></div>))}
+     </section>
+     <section className={card}>
+      <h2 className="text-2xl font-black mb-4">🎛️ إعدادات التحليل والفلاتر (Slicers)</h2>
+      <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-3">
+       <label className="font-bold">Rows / التجميع
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={group} onChange={e=>setGroup(e.target.value)}>{cols.map(c=><option key={c}>{c}</option>)}</select></label>
+       <label className="font-bold">Columns
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={colF} onChange={e=>setColF(e.target.value)}>{cols.map(c=><option key={c}>{c}</option>)}</select></label>
+       <label className="font-bold">Values
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={value} onChange={e=>setValue(e.target.value)}>{cols.map(c=><option key={c}>{c}</option>)}</select></label>
+       <label className="font-bold">عمود الفلتر
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={filterCol} onChange={e=>{setFilterCol(e.target.value);setFilterVal('الكل')}}>{cols.map(c=><option key={c}>{c}</option>)}</select></label>
+       <label className="font-bold">قيمة الفلتر
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={filterVal} onChange={e=>setFilterVal(e.target.value)}>{filterOptions.map(o=><option key={o}>{o}</option>)}</select></label>
+       <label className="font-bold">Aggregation
+        <select className="w-full border-2 rounded-2xl p-3 mt-1" value={agg} onChange={e=>setAgg(e.target.value)}>
+         <option value="sum">Sum</option><option value="count">Count</option><option value="avg">Average</option><option value="min">Min</option><option value="max">Max</option>
+        </select></label>
+      </div>
+     </section>
+     {show('analysis','tables') && (
+      <section className={card}>
+       <h2 className="text-2xl font-black mb-3">الملخص الإحصائي لكل عمود</h2>
+       <div className="overflow-auto">
+        <table className="w-full text-center">
+         <thead><tr className="bg-[#102F46] text-[#D6A63E]">
+          {['العمود','النوع','العدد','الناقص','الفريد','الإجمالي','المتوسط','الأقل','الأعلى'].map(h=><th key={h} className="p-3">{h}</th>)}
+         </tr></thead>
+         <tbody>
+          {prof.map(p=>(
+           <tr key={p.column} className="border-b">
+            <td className="p-3 font-black">{p.column}</td><td>{p.type==='number'?'رقم':'نص'}</td>
+            <td>{p.count}</td><td className={p.missing?'text-red-600 font-black':''}>{p.missing}</td><td>{p.unique}</td>
+            <td>{p.sum.toLocaleString()}</td><td>{p.avg.toFixed(2)}</td><td>{p.min.toLocaleString()}</td><td>{p.max.toLocaleString()}</td>
+           </tr>))}
+         </tbody>
+        </table>
+       </div>
+      </section>)}
+     {show('insights','reports') && grouped.length>0 && (
+      <section className={card}>
+       <h2 className="text-2xl font-black mb-3">💡 الاستنتاجات الذكية</h2>
+       <ul className="space-y-2 text-lg leading-9 list-disc pr-6">
+        <li>أعلى قيمة في <b>{group}</b> هي <b>{grouped[0].name}</b> بإجمالي <b>{grouped[0].value.toLocaleString()}</b> ({total?Math.round(grouped[0].value/total*100):0}% من الإجمالي).</li>
+        <li>أقل قيمة هي <b>{grouped[grouped.length-1].name}</b> بإجمالي <b>{grouped[grouped.length-1].value.toLocaleString()}</b>.</li>
+        <li>إجمالي <b>{value}</b> بعد الفلاتر: <b>{total.toLocaleString()}</b> على {filtered.length} صف.</li>
+        <li>جودة البيانات <b>{quality(filtered)}%</b>، وفيه <b>{duplicates(filtered)}</b> صف مكرر و<b>{errors}</b> خطأ صيغة محتاج مراجعة.</li>
+       </ul>
+      </section>)}
+     {show('charts','reports') && (
+      <section className="grid lg:grid-cols-2 gap-5">
+       <div className={card}>
+        <h2 className="text-2xl font-black mb-3">🏆 أعلى 10 والنسب</h2>
+        {grouped.slice(0,10).map((g,i)=>(
+         <div key={g.name} className="my-3">
+          <div className="flex justify-between font-bold"><span>{i+1}. {g.name}</span><span>{g.value.toLocaleString()} ({total?Math.round(g.value/total*100):0}%)</span></div>
+          <div className="h-3 bg-slate-100 rounded-full mt-1">
+           <div className="h-3 rounded-full bg-gradient-to-l from-[#079D9A] to-[#D6A63E]" style={{width:(grouped[0]?Math.max(2,g.value/grouped[0].value*100):0)+'%'}}/>
+          </div>
+         </div>))}
+        <h3 className="font-black mt-5 mb-2">أقل 5</h3>
+        {grouped.slice(-5).reverse().map(g=>(
+         <div key={g.name} className="flex justify-between border-b py-2"><span>{g.name}</span><b>{g.value.toLocaleString()}</b></div>))}
+       </div>
+       <div className={card}>
+        <div className="flex justify-between items-center mb-3">
+         <h2 className="text-2xl font-black">الرسم البياني</h2>
+         <select className="border-2 rounded-xl p-2 font-bold" value={chart} onChange={e=>setChart(e.target.value)}>
+          <option value="bar">Bar</option><option value="line">Line</option><option value="area">Area</option><option value="pie">Pie / Donut</option>
+         </select>
+        </div>
+        <div className="h-80">
+         <ResponsiveContainer>
+          {chart==='line' ? (
+           <LineChart data={grouped.slice(0,20)}><XAxis dataKey="name"/><YAxis/><Tooltip/><Line dataKey="value" stroke="#079D9A" strokeWidth={4}/></LineChart>
+          ) : chart==='area' ? (
+           <AreaChart data={grouped.slice(0,20)}><XAxis dataKey="name"/><YAxis/><Tooltip/><Area dataKey="value" fill="#079D9A"/></AreaChart>
+          ) : chart==='pie' ? (
+           <PieChart><Pie data={grouped.slice(0,10)} dataKey="value" nameKey="name" innerRadius={60} outerRadius={110} label>
+            {grouped.slice(0,10).map((_,i)=><Cell key={i} fill={COLORS[i%6]}/>)}
+           </Pie><Tooltip/></PieChart>
+          ) : (
+           <BarChart data={grouped.slice(0,20)}><XAxis dataKey="name"/><YAxis/><Tooltip/><Bar dataKey="value" fill="#079D9A" radius={[10,10,0,0]}/></BarChart>
+          )}
+         </ResponsiveContainer>
+        </div>
+       </div>
+      </section>)}
+     {show('pivot','reports') && piv && (
+      <section className={card+" relative overflow-hidden"}>
+       <div className="flex justify-between flex-wrap gap-3 relative">
+        <h2 className="text-2xl font-black">🧮 Pivot Table — {group} × {colF}</h2>
+        <div className="flex gap-2">
+         <button onClick={exportExcel} className="bg-[#D6A63E] px-5 py-3 rounded-2xl font-black">تصدير Excel كامل</button>
+         <button onClick={()=>window.print()} className="bg-[#102F46] text-white px-5 py-3 rounded-2xl font-black">PDF / طباعة</button>
+        </div>
+       </div>
+       <div className="overflow-auto mt-4 relative">
+        <table className="w-full text-center">
+         <thead><tr className="bg-[#102F46] text-[#D6A63E]">
+          <th className="p-3">{group}</th>
+          {piv.cols.map(c=><th key={c} className="p-3">{c}</th>)}
+          <th className="p-3">الإجمالي</th>
+         </tr></thead>
+         <tbody>
+          {piv.rows.map((r,i)=>(
+           <tr key={i} className="border-b hover:bg-[#F5F7FA]">
+            <td className="p-3 font-black">{r[group]}</td>
+            {piv.cols.map(c=><td key={c}>{Number(r[c]).toLocaleString()}</td>)}
+            <td className="font-black text-[#079D9A]">{Number(r['الإجمالي']).toLocaleString()}</td>
+           </tr>))}
+         </tbody>
+        </table>
+       </div>
+      </section>)}
+     {show('tables','analysis') && (
+      <section className={card}>
+       <h2 className="text-2xl font-black mb-3">معاينة البيانات ({filtered.length} صف)</h2>
+       <div className="overflow-auto max-h-[520px]">
+        <table className="w-full text-center">
+         <thead className="sticky top-0"><tr className="bg-[#102F46] text-white">{cols.map(c=><th key={c} className="p-3">{c}</th>)}</tr></thead>
+         <tbody>
+          {filtered.slice(0,200).map((r,i)=>(
+           <tr key={i} className="border-b hover:bg-[#F5F7FA]">
+            {cols.map(c=><td key={c} className={"p-2 "+(String(r[c]).startsWith('#')?'text-red-600 font-black':'')}>{String(r[c]??'')}</td>)}
+           </tr>))}
+         </tbody>
+        </table>
+       </div>
+       {filtered.length>200 && <p className="text-slate-500 mt-2">بيعرض أول 200 صف للمعاينة، والتحليل والتصدير على كل الصفوف.</p>}
+      </section>)}
+    </>)}
+   {rows.length===0 && section!=='upload' && section!=='dashboard' && (
+    <div className={card+" text-center"}>
+     <div className="text-6xl">📂</div>
+     <h2 className="text-2xl font-black mt-3">لسه مفيش ملف متحلل</h2>
+     <a href="/upload" className="inline-block mt-4 bg-[#D6A63E] px-8 py-4 rounded-2xl font-black">ارفع أول ملف</a>
+    </div>)}
+  </div>
+ );
+}
