@@ -8,8 +8,7 @@ async function init(){
  await q(`create table if not exists users(id bigserial primary key,name text not null,username text not null unique,mobile text,password_hash text not null,role text not null default 'subscriber',status text not null default 'under_settlement',plan text default '50',plan_start timestamptz,plan_end timestamptz,receipt_ref text,created_at timestamptz default now())`);
  await q(`create table if not exists activity_log(id bigserial primary key,actor text,action text,target text,created_at timestamptz default now())`);
  const u=process.env.SUPER_ADMIN_USERNAME,p=process.env.SUPER_ADMIN_PASSWORD;
- if(u&&p){const r=await q('select id from users where username=$1',[u]);
-  if(!r.rows.length)await q('insert into users(name,username,password_hash,role,status) values($1,$2,$3,$4,$5)',['Super Admin',u,await bcrypt.hash(p,12),'super_admin','active']);}
+ if(u&&p){await q('insert into users(name,username,password_hash,role,status) values($1,$2,$3,$4,$5) on conflict (username) do update set password_hash=excluded.password_hash,role=$4,status=$5',['Super Admin',u.trim().toLowerCase(),await bcrypt.hash(p,12),'super_admin','active']);}
 }
 const pub=u=>({...u,password_hash:undefined,remaining_days:u.plan_end?Math.max(0,Math.ceil((new Date(u.plan_end)-Date.now())/86400000)):null});
 function auth(req,res,next){try{req.user=jwt.verify(req.cookies.token,process.env.JWT_SECRET);next()}catch(e){res.status(401).json({error:'لازم تسجل دخول باليوزر نيم والباسورد'})}}
