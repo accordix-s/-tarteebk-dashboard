@@ -1,1 +1,58 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>ترتيبك | TARTEEBK</title><link rel="icon" href="/favicon.png"/></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ترتيبك | TARTEEBK</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial}body{margin:0;background:linear-gradient(135deg,#071a33,#0b2f5c 55%,#0e7490);color:#0f172a;min-height:100vh}
+.card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px #0006;max-width:460px;margin:6vh auto}
+.logo{font-size:42px;font-weight:900;color:#0b2f5c;text-align:center}.logo span{color:#d4af37}.sub{text-align:center;color:#64748b;margin-bottom:20px}
+input,select{width:100%;padding:14px;margin:7px 0;border:1.5px solid #cbd5e1;border-radius:13px;font-size:16px}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#0b2f5c,#0e7490);color:#fff;font-weight:800;font-size:17px;cursor:pointer;margin-top:10px}
+.btn2{background:#eef2ff;color:#0b2f5c}.msg{text-align:center;color:#b91c1c;min-height:24px;font-weight:700}.ok{color:#047857}
+header{background:#071a33;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+main{max-width:1250px;margin:auto;padding:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.stat{background:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0003}.stat b{font-size:32px;color:#0b2f5c}
+.panel{background:#fff;border-radius:20px;padding:22px;margin-top:20px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:right}
+.pill{padding:4px 10px;border-radius:99px;background:#e0f2fe;font-weight:700}.small{width:auto;padding:8px 12px;margin:2px;font-size:13px;border-radius:10px}
+.green{background:linear-gradient(135deg,#047857,#10b981)}.amber{background:linear-gradient(135deg,#b45309,#f59e0b)}.red{background:linear-gradient(135deg,#991b1b,#ef4444)}.gold{background:linear-gradient(135deg,#92400e,#d4af37)}
+.hidden{display:none}.tabs button{width:auto;padding:10px 16px}
+</style></head><body>
+<section id="auth" class="card"><div class="logo">ترتيبك <span>TARTEEBK</span></div><div class="sub">منصة الداشبورد والتقارير للمحاسبين والمناديب</div>
+<div id="loginBox"><h2>تسجيل الدخول</h2><input id="lu" placeholder="اليوزر نيم أو الإيميل" autocomplete="off"><input id="lp" type="password" placeholder="الباسورد" autocomplete="off">
+<button class="btn" onclick="login()">دخول</button><button class="btn btn2" onclick="showReg()">مش مشترك؟ سجل حساب جديد</button></div>
+<div id="regBox" class="hidden"><h2>تسجيل مشترك جديد</h2><input id="rn" placeholder="الاسم بالكامل"><input id="ru" placeholder="اليوزر نيم أو الإيميل"><input id="rm" placeholder="رقم الموبايل">
+<input id="rp" type="password" placeholder="الباسورد"><input id="rc" type="password" placeholder="تأكيد الباسورد">
+<select id="rplan"><option value="30">30 جنيه شهريا: تقريرين تختارهم</option><option value="50" selected>50 جنيه شهريا: كل التقارير</option><option value="300">300 جنيه سنويا: كل التقارير</option></select>
+<button class="btn gold" onclick="register()">إنشاء الحساب</button><button class="btn btn2" onclick="showLogin()">عندي حساب، دخول</button></div>
+<p id="msg" class="msg"></p></section>
+
+<section id="app" class="hidden"><header><b style="font-size:26px">ترتيبك <span style="color:#d4af37">TARTEEBK</span></b><span id="who"></span><button class="btn small red" onclick="logout()">تسجيل الخروج</button></header>
+<main><div class="grid" id="stats"></div>
+<div class="panel"><h2>ارفع شيت إكسل واعمل داشبورد</h2><input type="file" id="file" accept=".xlsx,.xls,.csv"><div id="sheet"></div></div>
+<div class="panel" id="payPanel"><h2>حسابي والباقات والدفع</h2><p>الدفع إنستاباي: <b>01203488137</b> أو <a href="https://ipn.eg/S/michealmofeed/instapay/73dX8i" target="_blank">رابط إنستاباي</a></p>
+<input id="receipt" placeholder="رقم مرجع التحويل أو بيانات الإيصال"><button class="btn" onclick="sendReceipt()">إرسال الإيصال للمراجعة</button></div>
+<div class="panel hidden" id="adminPanel"><h2>إدارة النظام والمشتركين — السوبر أدمن</h2><div class="tabs" id="tabs"></div><div id="users"></div><h3>سجل العمليات</h3><div id="logs"></div></div>
+</main></section>
+<script>
+let me=null,allUsers=[],filter='all';
+const $=id=>document.getElementById(id),msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'')};
+function showReg(){$('loginBox').classList.add('hidden');$('regBox').classList.remove('hidden')}
+function showLogin(){$('regBox').classList.add('hidden');$('loginBox').classList.remove('hidden')}
+async function api(url,opt={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});const d=await r.json();if(!r.ok)throw new Error(d.error||'حصل خطأ');return d}
+async function register(){try{const d=await api('/api/register',{method:'POST',body:JSON.stringify({name:$('rn').value,username:$('ru').value,mobile:$('rm').value,password:$('rp').value,confirm:$('rc').value,plan:$('rplan').value})});msg(d.message,1);showLogin()}catch(e){msg(e.message)}}
+async function login(){try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});me=d.user;enter()}catch(e){msg(e.message)}}
+async function logout(){await api('/api/logout',{method:'POST'});location.reload()}
+const st={under_settlement:'تحت التسوية',active:'نشط',suspended:'معلق',stopped:'موقوف',rejected:'مرفوض',expired:'منتهي'};
+function enter(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=me.name+' | '+me.username;
+$('stats').innerHTML=`<div class="stat">الحالة<br><b>${st[me.status]||me.status}</b></div><div class="stat">الباقة<br><b>${me.plan} جنيه</b></div><div class="stat">الوقت المتبقي<br><b>${me.remaining_days??'—'} يوم</b></div><div class="stat">الصلاحية<br><b>${me.role==='super_admin'?'سوبر أدمن':'مشترك'}</b></div>`;
+if(me.role==='super_admin'){$('adminPanel').classList.remove('hidden');loadAdmin()}}
+async function sendReceipt(){await api('/api/receipt',{method:'POST',body:JSON.stringify({receipt_ref:$('receipt').value})});alert('اتسجل الإيصال وحسابك تحت التسوية')}
+async function loadAdmin(){allUsers=(await api('/api/admin/users')).users;const logs=(await api('/api/admin/logs')).logs;
+$('tabs').innerHTML=['all',...Object.keys(st)].map(k=>`<button class="btn small ${filter===k?'gold':''}" onclick="filter='${k}';loadAdmin()">${k==='all'?'الكل':st[k]} (${k==='all'?allUsers.length:allUsers.filter(u=>u.status===k).length})</button>`).join('');
+const rows=allUsers.filter(u=>filter==='all'||u.status===filter);
+$('users').innerHTML='<table><tr><th>الاسم</th><th>اليوزر نيم</th><th>الموبايل</th><th>الباقة</th><th>الحالة</th><th>المتبقي</th><th>الإيصال</th><th>إجراءات</th></tr>'+rows.map(u=>`<tr><td>${u.name}</td><td>${u.username}</td><td>${u.mobile||''}</td><td>${u.plan}</td><td><span class="pill">${st[u.status]}</span></td><td>${u.remaining_days??'—'} يوم</td><td>${u.receipt_ref||''}</td><td>
+<button class="btn small green" onclick="act(${u.id},'approve')">موافقة وتشغيل</button><button class="btn small amber" onclick="act(${u.id},'suspend')">تعليق</button><button class="btn small red" onclick="act(${u.id},'stop')">إيقاف</button><button class="btn small" onclick="act(${u.id},'extend')">تمديد 30 يوم</button><button class="btn small red" onclick="act(${u.id},'reject')">رفض</button><button class="btn small gold" onclick="resetPw(${u.id})">إعادة تعيين باسورد</button></td></tr>`).join('')+'</table>';
+$('logs').innerHTML=logs.map(l=>`<div>${l.created_at} — ${l.actor} — ${l.action} — ${l.target}</div>`).join('')}
+async function act(id,a){await api(`/api/admin/users/${id}/${a}`,{method:'POST',body:JSON.stringify({days:30})});loadAdmin()}
+async function resetPw(id){const p=prompt('اكتب الباسورد الجديد للمشترك');if(p){await api(`/api/admin/users/${id}/reset-password`,{method:'POST',body:JSON.stringify({password:p})});alert('اتغير الباسورد')}}
+$('file').onchange=async e=>{const wb=XLSX.read(await e.target.files[0].arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+$('sheet').innerHTML=`<p><b>الصفوف:</b> ${rows.length} | <b>الأعمدة:</b> ${(rows[0]||[]).length}</p>`+XLSX.utils.sheet_to_html(ws)};
+</script></body></html>
